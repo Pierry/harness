@@ -1,0 +1,79 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "harness preset: small, frequent, cooled-down updates. Extend with github>Pierry/harness//renovate/default",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    ":dependencyDashboard",
+    "helpers:pinGitHubActionDigestsToSemver"
+  ],
+  "timezone": "UTC",
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 4,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "minimumReleaseAge": null,
+    "labels": ["security"]
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "packageRules": [
+    {
+      "description": "Patch and minor on stable versions: one grouped PR, merged when CI is green",
+      "matchUpdateTypes": ["patch", "minor"],
+      "matchCurrentVersion": "!/^v?0\\./",
+      "groupName": "non-major",
+      "automerge": true
+    },
+    {
+      "description": "0.x treats minor as breaking: review it",
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "/^v?0\\./",
+      "automerge": false
+    },
+    {
+      "description": "Digest and pin updates carry no code change on their own",
+      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "Majors: one PR each, with release notes, never automerged",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["major"]
+    },
+    {
+      "description": "GitHub Actions: pinned to SHAs, grouped, merged when CI is green",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions",
+      "automerge": true
+    },
+    {
+      "description": "Claude Code plugins and skills run with your permissions: always a reviewed PR",
+      "matchDatasources": ["git-refs"],
+      "matchFileNames": ["**/.claude/settings.json", "**/.claude-plugin/marketplace.json"],
+      "groupName": "claude plugins",
+      "minimumReleaseAge": null,
+      "automerge": false,
+      "labels": ["claude-plugins"],
+      "prBodyNotes": ["Skill and plugin updates are instructions and code that run with your permissions. Run the `skill-audit` skill on this diff before merging."]
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Claude Code marketplaces and plugins pinned to a commit (\"repo\" followed by \"ref\" or \"sha\")",
+      "managerFilePatterns": ["/(^|/)\\.claude/settings\\.json$/", "/(^|/)\\.claude-plugin/marketplace\\.json$/"],
+      "matchStrings": ["\"repo\":\\s*\"(?<depName>[\\w.-]+/[\\w.-]+)\",\\s*\"(?:ref|sha)\":\\s*\"(?<currentDigest>[a-f0-9]{40})\""],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}",
+      "currentValueTemplate": "main"
+    }
+  ]
+}

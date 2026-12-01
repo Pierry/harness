@@ -1,28 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "harness-kit",
-  "displayName": "Harness Kit",
-  "version": "5.0.0",
-  "description": "Claude Code harness for product + engineering delivery. From idea to merged PR, one pipeline. Run /harness-kit:install to set it up in your project.",
+  "name": "harness",
+  "version": "6.0.0",
+  "description": "A small, open harness for Claude Code: a guard hook against secrets and destructive commands, a Joern code graph, security and dependency skills, and a Renovate preset that keeps dependencies and pinned skills current.",
   "author": {
-    "name": "Space Metrics AI",
-    "email": "pieerry@gmail.com",
-    "url": "https://github.com/Pierry/harness-kit"
+    "name": "Pierry Borges",
+    "url": "https://github.com/Pierry"
   },
-  "homepage": "https://github.com/Pierry/harness-kit",
-  "repository": "https://github.com/Pierry/harness-kit",
+  "homepage": "https://pierry.github.io/harness/",
+  "repository": "https://github.com/Pierry/harness",
   "license": "MIT",
-  "keywords": [
-    "claude-code",
-    "harness",
-    "agent",
-    "prd",
-    "prp",
-    "engineering",
-    "product-management",
-    "delivery",
-    "pipeline",
-    "agents-md",
-    "subagent"
-  ]
+  "keywords": ["security", "supply-chain", "renovate", "joern", "code-graph", "hooks", "skills"]
 }

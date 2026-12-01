@@ -1,531 +1,59 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>harness-kit · idea to merged PR</title>
-<meta id="meta-desc" name="description" content="harness-kit: Claude Code agents that carry one idea through six gated steps, from spec to merged PR. Install, the three phases, and the options." />
-<meta property="og:title" content="harness-kit · idea to merged PR" />
-<meta property="og:description" content="Idea to merged PR, through one gated pipeline of Claude Code agents." />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://pierry.github.io/harness-kit/" />
-<meta property="og:image" content="https://pierry.github.io/harness-kit/preview.gif" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://pierry.github.io/harness-kit/preview.gif" />
-<link rel="canonical" href="https://pierry.github.io/harness-kit/" />
-<link rel="icon" href="favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="favicon.svg" />
-<meta id="theme-color" name="theme-color" content="#F0EDE8" />
-<!--
-  harness-kit landing page, organized by phase: Start, Spec, Build, Ship, Options.
-  Every section shows its reading time (200 words per minute, per language) and
-  must stay at or under 2 minutes. Visual identity shared with todone through
-  assets/tokens.css: Source Serif 4 headings, Inter body, JetBrains Mono for code.
-  i18n: English lives in the DOM (data-i18n keys), pt and es in the I18N dict below.
--->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Source+Serif+4:opsz,wght@8..60,400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/tokens.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>harness: a small, open harness for Claude Code</title>
+<meta name="description" content="A guard hook, a Renovate preset, security skills and a Joern code graph for Claude Code. Plain files, no server.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
 <style>
+  :root { --fg: #1a1a1a; --muted: #6b6b6b; --bg: #fafaf8; --code: #f0efeb; --line: #e4e2dc; --link: #1f5fbf; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #e8e6e1; --muted: #9a978f; --bg: #141413; --code: #1f1f1d; --line: #2c2b28; --link: #8ab4f8; }
+  }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans);
-    font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
-  }
-  a { color: var(--lavender-ink); text-decoration: none; }
-  a:hover { text-decoration: underline; text-underline-offset: 4px; }
-  b, strong { font-weight: 600; color: var(--text-strong); }
-  :focus-visible { outline: 2px solid var(--lavender); outline-offset: 2px; border-radius: 4px; }
-  .media.live { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #E9E6E1; }
-  .media.live iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-  .media.live .live-open { position: absolute; right: 12px; bottom: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #191919; background: rgba(255,255,255,0.85); border-radius: 999px; padding: 6px 12px; text-decoration: none; }
-  .media.live .live-open:hover { background: #FACC15; }
-  ::selection { background: #FACC1566; }
-
-  /* header */
-  header {
-    position: sticky; top: 0; z-index: 20; background: var(--header-bg);
-    backdrop-filter: blur(8px); border-bottom: 1px solid var(--hairline);
-  }
-  .bar { max-width: 880px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 12px; }
-  .bar .hk-logo { margin-right: auto; }
-  nav { display: flex; align-items: center; }
-  nav a, .langsw button {
-    white-space: nowrap; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); text-decoration: none;
-    background: transparent; border: none; font-family: var(--sans); cursor: pointer;
-  }
-  nav a:hover, .langsw button:hover { background: var(--hover-bg); color: var(--text-strong); text-decoration: none; }
-  .divider { width: 1px; height: 16px; background: var(--divider); margin: 0 8px; flex: none; }
-  .langsw { display: flex; }
-  .langsw button { padding: 6px 7px; }
-  .langsw button[aria-pressed="true"] { color: var(--text-strong); }
-  .themebtn {
-    width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
-    border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--faint); cursor: pointer;
-  }
-  .themebtn:hover { color: var(--text-strong); border-color: var(--text-strong); }
-  .themebtn svg { width: 16px; height: 16px; }
-  .themebtn .i-sun, .themebtn .i-moon { display: none; }
-  :root:not([data-theme="dark"]) .themebtn .i-moon { display: block; }
-  :root[data-theme="dark"] .themebtn .i-sun { display: block; }
-  .controls { display: flex; align-items: center; gap: 4px; }
-  @media (max-width: 760px) {
-    .bar { flex-wrap: wrap; padding: 10px 16px; row-gap: 6px; }
-    nav { order: 3; width: 100%; overflow-x: auto; margin: 0 -10px; }
-    nav .divider { display: none; }
-  }
-
-  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
-  @media (max-width: 720px) { .wrap { padding: 0 16px; } }
-
-  /* sections */
-  section { padding: 56px 0; border-top: 1px solid var(--hairline); animation: fadeUp .55s var(--ease) both; }
-  section#start { border-top: none; padding-top: 64px; }
-  .sec-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-  .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--mute); font-weight: 500; }
-  .rt { font-size: 12px; color: var(--faint); white-space: nowrap; }
-  h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.015em; line-height: 1.1; color: var(--text-strong); }
-  h1 { font-size: 2.25rem; margin: 0 0 16px; }
-  @media (max-width: 720px) { h1 { font-size: 1.875rem; } }
-  h2 { font-size: 2rem; margin: 0 0 8px; }
-  h3 { font-size: 1.3rem; margin: 36px 0 12px; }
-  .lede { font-size: 16px; color: var(--dim); margin: 0; max-width: 640px; }
-  .sec-sub { color: var(--faint); margin: 0 0 24px; }
-  p { margin: 0 0 12px; }
-  .muted { color: var(--faint); }
-
-  /* buttons: todone pills */
-  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px;
-    font-family: var(--sans); font-size: 15px; font-weight: 500; padding: 12px 24px; text-decoration: none;
-    transition: background-color .2s, border-color .2s;
-  }
-  .btn:hover { text-decoration: none; }
-  .btn.primary { background: var(--primary); color: var(--on-primary); border: 1px solid var(--primary); }
-  .btn.primary:hover { background: var(--primary-hover); color: var(--on-primary); }
-  .btn.secondary { background: var(--surface); color: var(--text-strong); border: 1px solid var(--border-strong); }
-  .btn.secondary:hover { border-color: var(--text-strong); color: var(--text-strong); }
-
-  /* media */
-  .media { margin-top: 32px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); }
-  .media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-
-  /* code */
-  pre.code {
-    margin: 0 0 16px; padding: 16px 18px; background: var(--code-bg); border: 1px solid var(--border);
-    border-radius: 12px; font-family: var(--mono); font-size: 13px; line-height: 1.75; color: var(--text);
-    white-space: pre-wrap; word-break: break-word;
-  }
-  pre.code .c { color: var(--faint); }
-  pre.code .k { color: var(--lavender-ink); }
-  code { font-family: var(--mono); font-size: 0.86em; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; overflow-wrap: anywhere; }
-
-  /* tables */
-  .tablewrap { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow-x: auto; margin: 0 0 16px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; vertical-align: top; padding: 11px 16px; border-bottom: 1px solid var(--border); }
-  th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); }
-  td { color: var(--dim); }
-  td:first-child { color: var(--text-strong); font-weight: 500; }
-  tr:last-child td { border-bottom: none; }
-  table.wide { min-width: 600px; }
-  @media (max-width: 720px) { table { font-size: 13.5px; } th, td { padding: 10px 12px; } }
-
-  /* phase rows: You do / It does / Changes with Jev / Changes with graph */
-  .rows { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-  .row { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
-  .row:last-child { border-bottom: none; }
-  .rk { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); padding-top: 3px; }
-  .rv { color: var(--dim); min-width: 0; }
-  .rv p:last-child, .rv pre:last-child { margin-bottom: 0; }
-  .rv pre.code { margin-top: 10px; }
-  @media (max-width: 600px) { .row { grid-template-columns: 1fr; gap: 4px; padding: 12px 14px; } }
-
-  /* the gate loop, one line */
-  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 13px; color: var(--faint); }
-  .flow span.s { padding: 4px 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text-strong); }
-  .flow-note { font-size: 13.5px; color: var(--faint); margin: 0 0 24px; }
-
-  .extras { margin-top: 20px; }
-  .extras p { margin: 0 0 6px; color: var(--dim); }
-  .links { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
-  .links li { padding: 10px 0; border-bottom: 1px solid var(--hairline); color: var(--dim); }
-
-  footer { border-top: 1px solid var(--hairline); padding: 28px 0 56px; color: var(--faint); font-size: 13px; }
-  footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } section { animation: none; } }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 4rem 1.25rem 5rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
+  h2 { font-size: 1rem; margin: 2.5rem 0 .5rem; }
+  p, li { margin: .5rem 0; }
+  .lede { color: var(--muted); margin: 0 0 2rem; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  code, pre { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code { background: var(--code); padding: .1em .3em; border-radius: 4px; }
+  pre { background: var(--code); padding: .9rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  ul { padding-left: 1.1rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
 </style>
 </head>
 <body>
-<header>
-  <div class="bar">
-    <a class="hk-logo" href="#start" aria-label="harness-kit">
-      <svg class="hk-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="ink" d="M11 5H9a5 5 0 0 0-5 5v12a5 5 0 0 0 5 5h2M21 5h2a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5h-2" stroke-width="2.6" stroke-linecap="round"/><circle class="core" cx="16" cy="16" r="5"/></svg>
-      <span class="hk-word" aria-hidden="true">harness-kit</span>
-    </a>
-    <nav aria-label="Sections">
-      <a href="#start" data-i18n="nav.start">Start</a>
-      <a href="#spec" data-i18n="nav.spec">Spec</a>
-      <a href="#build" data-i18n="nav.build">Build</a>
-      <a href="#ship" data-i18n="nav.ship">Ship</a>
-      <a href="#options" data-i18n="nav.options">Options</a>
-      <a href="play/" data-i18n="nav.play">Play</a>
-      <span class="divider"></span>
-      <a href="wiki/">wiki</a>
-      <a href="https://github.com/Pierry/harness-kit">github</a>
-    </nav>
-    <span class="controls">
-      <span class="langsw" role="group" aria-label="Language">
-        <button type="button" data-lang="en" aria-pressed="true">EN</button>
-        <button type="button" data-lang="pt" aria-pressed="false">PT</button>
-        <button type="button" data-lang="es" aria-pressed="false">ES</button>
-      </span>
-      <button type="button" class="themebtn" id="themebtn" aria-label="Toggle dark / light theme">
-        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
-    </span>
-  </div>
-</header>
+<main>
+  <h1>harness</h1>
+  <p class="lede">A small, open harness for Claude Code. Plain files, no server, no account.</p>
 
-<main class="wrap">
-  <!-- START -->
-  <section id="start">
-    <div class="sec-top"><span class="eyebrow" data-i18n="start.eyebrow">Claude Code plugin</span><span class="rt" data-rt></span></div>
-    <h1 data-i18n="start.h1">Idea to merged PR, through one gated pipeline.</h1>
-    <p class="lede" data-i18n="start.lede">harness-kit is a set of Claude Code agents that carry one idea through six gated steps, from spec to pull request. A script checks every step and a judge scores it, so you only decide twice: the direction, and the PR.</p>
-    <div class="cta">
-      <a class="btn primary" href="#install" data-i18n="start.cta1">Install</a>
-      <a class="btn secondary" href="play/" data-i18n="start.cta3">Pull an idea through it</a>
-      <a class="btn secondary" href="brief/" data-i18n="start.cta2">Open the brief builder</a>
-    </div>
-    <div class="media live">
-      <iframe src="play/?embed=1" title="An idea passing the six gates of the harness-kit pipeline, live" loading="lazy" allow="fullscreen"></iframe>
-      <a class="live-open" href="play/" data-i18n="start.liveopen">Open full screen</a>
-    </div>
+  <pre><code>/plugin marketplace add Pierry/harness
+/plugin install harness@harness
+/harness:setup</code></pre>
 
-    <h3 data-i18n="start.why">Why it is worth it</h3>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th data-i18n="why.th1">Without it</th><th data-i18n="why.th2">With harness-kit</th></tr></thead>
-        <tbody>
-          <tr><td data-i18n="why.v1a">The ticket lives in a chat thread</td><td data-i18n="why.v1b">A PRD with the problem, the customers, and a numeric success metric</td></tr>
-          <tr><td data-i18n="why.v2a">"Done" is whatever the agent decided</td><td data-i18n="why.v2b">Acceptance criteria you can check one by one</td></tr>
-          <tr><td data-i18n="why.v3a">The agent edits whatever it finds</td><td data-i18n="why.v3b">A plan that names the files, and with graph engineering a gate that fails on any other file</td></tr>
-          <tr><td data-i18n="why.v4a">Review is reading a diff and hoping</td><td data-i18n="why.v4b">Every document scored against a rubric, retried until it passes 8.0</td></tr>
-          <tr><td data-i18n="why.v5a">Quality depends on the day</td><td data-i18n="why.v5b">The same six steps every time, with a score history you can watch</td></tr>
-        </tbody>
-      </table>
-    </div>
+  <h2>What it does</h2>
+  <ul>
+    <li><b>Guards</b> every command and write: no <code>rm -rf ~</code>, no force push, no piping a download into a shell, no secrets on disk.</li>
+    <li><b>Keeps dependencies current</b> with a Renovate preset: small updates merge on green CI after a 3-day cooldown, majors wait for you.</li>
+    <li><b>Pins the skills you trust</b>, Cloudflare's and Trail of Bits' security skills included, and asks for review before any of them change.</li>
+    <li><b>Reviews for security</b> and reports only findings it can trace from attacker input to the sink.</li>
+    <li><b>Maps the code</b> with a Joern call graph: callers, the impact of a diff, the tests that cover it, unused functions.</li>
+  </ul>
 
-    <h3 id="install" data-i18n="start.install">Install</h3>
-<pre class="code"><span class="k">/plugin</span> marketplace add Pierry/harness-kit
-<span class="k">/plugin</span> install harness-kit@harness-kit
-<span class="c"># restart Claude Code, open your repo, then:</span>
-<span class="k">/harness-kit:install</span></pre>
-    <p data-i18n="start.asks">It asks two questions. Both defaults are fine, and you can change either later.</p>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th data-i18n="q.th1">Question</th><th data-i18n="q.th2">Default</th><th data-i18n="q.th3">Other choices</th></tr></thead>
-        <tbody>
-          <tr><td data-i18n="q.r1">Eval judge</td><td><code>local</code></td><td><code>jev</code></td></tr>
-          <tr><td>Graph engineering</td><td><code>off</code></td><td><code>manifest</code>, <code>full</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="muted" data-i18n="start.update">Needs <code>python3</code>, <code>git</code>, and the <a href="https://cli.github.com/">gh CLI</a>. To update: <code>/plugin update harness-kit</code>, restart, then <code>/harness-kit:update</code>.</p>
-  </section>
+  <h2>What it is not</h2>
+  <p>Not a sandbox, not a pipeline, not a judge. The guard is a tripwire for accidents, the graph sees static calls only, and a clean scan means no pattern matched, not that the code is safe.</p>
 
-  <!-- PHASE 1 · SPEC -->
-  <section id="spec">
-    <div class="sec-top"><span class="eyebrow" data-i18n="spec.eyebrow">Phase 1 of 3</span><span class="rt" data-rt></span></div>
-    <h2 data-i18n="spec.title">Spec</h2>
-    <p class="sec-sub" data-i18n="spec.sub">Brief, PRD, PRP. Turn an idea into something you can check.</p>
-    <div class="rows">
-      <div class="row"><div class="rk" data-i18n="row.you">You do</div><div class="rv">
-        <p data-i18n="spec.you">Type a four-line brief after <code>/golden-path</code>, or fill the <a href="brief/">brief builder</a>. Then read the PRD and approve the direction. This is your first decision, and the cheapest place to be wrong.</p>
-<pre class="code"><span class="k">/golden-path</span>
+  <h2>Read more</h2>
+  <p><a href="https://github.com/Pierry/harness#readme">README</a> · <a href="https://github.com/Pierry/harness/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/Pierry/harness/blob/main/SECURITY.md">Security</a></p>
 
-Squad: checkout
-Problem: Returning guests abandon checkout when a card is declined once.
-Hypothesis: If we add one-tap retry, completion rises 5 points.
-Success metric: checkout completion, from 71% to 76% within 30 days</pre>
-      </div></div>
-      <div class="row"><div class="rk" data-i18n="row.it">It does</div><div class="rv" data-i18n="spec.it">The product manager agent writes the PRD: problem, customers, scope, and metrics with baselines. Then the PRP, an engineering spec with the files to change, patterns to follow, and acceptance criteria. Each must pass its structure check and score 8.0.</div></div>
-      <div class="row"><div class="rk" data-i18n="row.jev">With Jev</div><div class="rv" data-i18n="spec.jev">Jev, a different model, scores each document. Claude decides only when Jev is unsure.</div></div>
-      <div class="row"><div class="rk" data-i18n="row.graph">With graph</div><div class="rv" data-i18n="spec.graph">Each acceptance criterion gets a stable id like <code>REQ-001</code>, and <code>trace/{feature}.yml</code> is created.</div></div>
-    </div>
-    <p class="flow-note" style="margin-top:16px" data-i18n="spec.fewer">Want fewer stops? <code>/pipeline:run "&lt;idea&gt;"</code> runs all phases and pauses only at your two decisions.</p>
-  </section>
-
-  <!-- PHASE 2 · BUILD -->
-  <section id="build">
-    <div class="sec-top"><span class="eyebrow" data-i18n="build.eyebrow">Phase 2 of 3</span><span class="rt" data-rt></span></div>
-    <h2 data-i18n="build.title">Build</h2>
-    <p class="sec-sub" data-i18n="build.sub">Plan, dev, test. Every step runs the same gate.</p>
-    <div class="flow"><span class="s" data-i18n="flow.1">write</span>&#8594;<span class="s" data-i18n="flow.2">structure check</span>&#8594;<span class="s" data-i18n="flow.3">score 8.0+</span>&#8594;<span class="s" data-i18n="flow.4">next step</span></div>
-    <p class="flow-note" data-i18n="build.loop">Below 8.0 the agent rewrites only the failed checks, up to three times.</p>
-    <div class="rows">
-      <div class="row"><div class="rk" data-i18n="row.you">You do</div><div class="rv" data-i18n="build.you">Nothing. Watch it run, or run a step alone with <code>/sse:plan</code>, <code>/sse:dev</code>, <code>/sse:test</code>. <code>hk status</code> shows where it is.</div></div>
-      <div class="row"><div class="rk" data-i18n="row.it">It does</div><div class="rv" data-i18n="build.it">The staff engineer agent plans which files change and in what order, implements in small commits with your linters and <code>.claude/conventions/</code>, then runs your tests and reports failures by name.</div></div>
-      <div class="row"><div class="rk" data-i18n="row.jev">With Jev</div><div class="rv" data-i18n="build.jev">Jev scores the plan, the dev summary, and the test report instead of a Claude sub-agent.</div></div>
-      <div class="row"><div class="rk" data-i18n="row.graph">With graph</div><div class="rv" data-i18n="build.graph">The plan records each file it expects to touch, with evidence. A scope gate fails dev on any other file. Commits and tests are linked to the requirement they serve.</div></div>
-    </div>
-  </section>
-
-  <!-- PHASE 3 · SHIP -->
-  <section id="ship">
-    <div class="sec-top"><span class="eyebrow" data-i18n="ship.eyebrow">Phase 3 of 3</span><span class="rt" data-rt></span></div>
-    <h2 data-i18n="ship.title">Ship</h2>
-    <p class="sec-sub" data-i18n="ship.sub">PR and merge. Your second decision.</p>
-    <div class="rows">
-      <div class="row"><div class="rk" data-i18n="row.you">You do</div><div class="rv" data-i18n="ship.you">Read the PR description and approve. It opens as a draft on GitHub.</div></div>
-      <div class="row"><div class="rk" data-i18n="row.it">It does</div><div class="rv" data-i18n="ship.it">Writes the title, summary, and test plan. A monitor watches the PR and clears the pipeline when it merges.</div></div>
-      <div class="row"><div class="rk" data-i18n="row.jev">With Jev</div><div class="rv" data-i18n="ship.jev">Jev scores the PR description.</div></div>
-      <div class="row"><div class="rk" data-i18n="row.graph">With graph</div><div class="rv" data-i18n="ship.graph">The PR carries a traceability table: each requirement, the code it touches, and the test that proves it. The next feature's plan marks these links VALIDATED or STALE.</div></div>
-    </div>
-    <div class="extras">
-      <p data-i18n="ship.quality"><b>Quality dashboard:</b> each step's score across runs. <a href="quality/phase-report.html">Open it</a>.</p>
-      <p data-i18n="ship.cockpit"><b>Cockpit:</b> watch steps and approve gates from a terminal, <code>npm i -g @pieerry/harness-kit</code> then <code>hk-tui</code>.</p>
-    </div>
-  </section>
-
-  <!-- OPTIONS -->
-  <section id="options">
-    <div class="sec-top"><span class="eyebrow" data-i18n="opt.eyebrow">Options</span><span class="rt" data-rt></span></div>
-    <h2 data-i18n="opt.title">Four setups, same commands</h2>
-    <p class="sec-sub" data-i18n="opt.sub">Start with Plain. Each option is one command and can be switched back.</p>
-    <div class="tablewrap">
-      <table class="wide">
-        <thead><tr><th data-i18n="opt.th1">Setup</th><th data-i18n="opt.th2">Best for</th><th data-i18n="opt.th3">Adds</th><th data-i18n="opt.th4">Cost</th></tr></thead>
-        <tbody>
-          <tr><td data-i18n="opt.n1">Plain (default)</td><td data-i18n="opt.b1">trying it out, most features</td><td data-i18n="opt.a1">the full gated pipeline</td><td data-i18n="opt.k1">nothing extra</td></tr>
-          <tr><td data-i18n="opt.n2">Jev judge</td><td data-i18n="opt.b2">a judge that is not Claude grading Claude</td><td data-i18n="opt.a2">Jev by TypeSafe AI scores with yes/no checks, Claude when unsure</td><td data-i18n="opt.k2">about $0.04 per million tokens</td></tr>
-          <tr><td>Graph engineering</td><td data-i18n="opt.b3">shared or regulated code you must audit</td><td data-i18n="opt.a3">REQ ids, trace file, scope gate; <code>full</code> adds a local graph database, no Docker</td><td data-i18n="opt.k3">free</td></tr>
-          <tr><td data-i18n="opt.n4">Graph and Jev</td><td data-i18n="opt.b4">a neutral judge and full traceability</td><td data-i18n="opt.a4">both</td><td data-i18n="opt.k2">about $0.04 per million tokens</td></tr>
-        </tbody>
-      </table>
-    </div>
-<pre class="code"><span class="k">/hk:eval</span> local | jev
-<span class="k">/hk:graph</span> off | manifest | full
-<span class="k">HK_STATUSLINE=1</span>   <span class="c"># at install: show the pipeline step in your status line</span></pre>
-    <ul class="links">
-      <li data-i18n="opt.l1"><a href="wiki/Getting-Started.html">Getting Started</a>: every step, in all four setups.</li>
-      <li data-i18n="opt.l2"><a href="wiki/Evals.html">Evals</a>: how each document is scored.</li>
-      <li data-i18n="opt.l3"><a href="wiki/Jev-and-System-One.html">Jev and System One</a>: the Jev judge and when it hands off to Claude.</li>
-      <li data-i18n="opt.l4"><a href="wiki/Graph-Engineering.html">Graph Engineering</a>: requirement ids, trace files, the scope gate.</li>
-      <li data-i18n="opt.l5"><a href="wiki/Graph-Theory.html">Graph Theory</a>: the model behind the graph.</li>
-      <li data-i18n="opt.l6"><b>Agents:</b> <code>product-manager</code> (PRD, PRP), <code>staff-software-engineer</code> (plan to PR), <code>system-architect</code> (system design and review).</li>
-    </ul>
-  </section>
+  <footer>MIT · <a href="https://github.com/Pierry/harness">github.com/Pierry/harness</a></footer>
 </main>
-
-<footer>
-  <div class="wrap">
-    <a href="wiki/">wiki</a>
-    <a href="https://github.com/Pierry/harness-kit">GitHub</a>
-    <span data-i18n="footer.found">Foundations: <a href="https://martinfowler.com/articles/harness-engineering.html">Böckeler</a>, <a href="https://martinfowler.com/bliki/AgenticProgramming.html">Fowler</a>, <a href="https://hamel.dev/blog/posts/llm-judge/">Husain</a></span>
-    <span>MIT</span>
-  </div>
-</footer>
-
-<script>
-  /* ---------- theme: stored choice, else system preference, else light ---------- */
-  const root = document.documentElement;
-  const themeColorMeta = document.getElementById("theme-color");
-  const THEME_BG = { dark: "#171717", light: "#F0EDE8" };
-  function applyTheme(theme) {
-    root.setAttribute("data-theme", theme);
-    if (themeColorMeta) themeColorMeta.setAttribute("content", THEME_BG[theme]);
-  }
-  let storedTheme = null;
-  try { storedTheme = localStorage.getItem("hk-theme"); } catch (e) { /* storage blocked */ }
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  let theme = storedTheme || (prefersDark ? "dark" : "light");
-  applyTheme(theme);
-  document.getElementById("themebtn").addEventListener("click", () => {
-    theme = theme === "dark" ? "light" : "dark";
-    try { localStorage.setItem("hk-theme", theme); } catch (e) { /* storage blocked */ }
-    applyTheme(theme);
-  });
-
-  /* ---------- i18n (English lives in the DOM; pt + es here) ---------- */
-  const META = {
-    en: { title: "harness-kit · idea to merged PR", desc: "harness-kit: Claude Code agents that carry one idea through six gated steps, from spec to merged PR. Install, the three phases, and the options.", rt: "min read" },
-    pt: { title: "harness-kit · da ideia ao PR mergeado", desc: "harness-kit: agentes do Claude Code que levam uma ideia por seis etapas com gates, do spec ao PR mergeado. Instalação, as três fases e as opções.", rt: "min de leitura" },
-    es: { title: "harness-kit · de la idea al PR fusionado", desc: "harness-kit: agentes de Claude Code que llevan una idea por seis etapas con gates, del spec al PR fusionado. Instalación, las tres fases y las opciones.", rt: "min de lectura" },
-  };
-  const I18N = {
-    pt: {
-      "nav.start": "Início", "nav.spec": "Spec", "nav.build": "Build", "nav.ship": "Ship", "nav.options": "Opções", "nav.play": "Brincar", "start.cta3": "Puxe uma ideia por ele", "start.liveopen": "Abrir em tela cheia",
-      "start.eyebrow": "Plugin do Claude Code",
-      "start.h1": "Da ideia ao PR mergeado, por um só pipeline com gates.",
-      "start.lede": "O harness-kit é um conjunto de agentes do Claude Code que levam uma ideia por seis etapas com gates, do spec ao pull request. Um script confere cada etapa e um juiz dá nota, então você só decide duas vezes: a direção e o PR.",
-      "start.cta1": "Instalar", "start.cta2": "Abrir o construtor de brief",
-      "start.why": "Por que vale a pena",
-      "why.th1": "Sem ele", "why.th2": "Com harness-kit",
-      "why.v1a": "O ticket vive numa thread de chat", "why.v1b": "Um PRD com o problema, os clientes e uma métrica de sucesso numérica",
-      "why.v2a": "\"Pronto\" é o que o agente decidiu", "why.v2b": "Critérios de aceite que você confere um por um",
-      "why.v3a": "O agente edita o que encontrar", "why.v3b": "Um plano que nomeia os arquivos e, com graph engineering, um gate que falha em qualquer outro arquivo",
-      "why.v4a": "Revisão é ler um diff e torcer", "why.v4b": "Todo documento pontuado contra uma rubrica, refeito até passar de 8.0",
-      "why.v5a": "A qualidade depende do dia", "why.v5b": "As mesmas seis etapas sempre, com um histórico de notas que você acompanha",
-      "start.install": "Instalação",
-      "start.asks": "Ele faz duas perguntas. Os dois padrões servem, e você pode trocar qualquer um depois.",
-      "q.th1": "Pergunta", "q.th2": "Padrão", "q.th3": "Outras opções", "q.r1": "Juiz de eval",
-      "start.update": "Requer <code>python3</code>, <code>git</code> e a <a href=\"https://cli.github.com/\">gh CLI</a>. Para atualizar: <code>/plugin update harness-kit</code>, reinicie e rode <code>/harness-kit:update</code>.",
-      "spec.eyebrow": "Fase 1 de 3", "spec.title": "Spec",
-      "spec.sub": "Brief, PRD, PRP. Transforme uma ideia em algo que dá para conferir.",
-      "row.you": "Você faz", "row.it": "Ele faz", "row.jev": "Com Jev", "row.graph": "Com grafo",
-      "spec.you": "Digite um brief de quatro linhas depois de <code>/golden-path</code>, ou preencha o <a href=\"brief/\">construtor de brief</a>. Depois leia o PRD e aprove a direção. Esta é sua primeira decisão, e o lugar mais barato para errar.",
-      "spec.it": "O agente de product manager escreve o PRD: problema, clientes, escopo e métricas com baseline. Depois o PRP, um spec de engenharia com os arquivos a mudar, os padrões a seguir e os critérios de aceite. Cada um precisa passar na checagem de estrutura e tirar 8.0.",
-      "spec.jev": "O Jev, outro modelo, dá nota a cada documento. O Claude só decide quando o Jev está em dúvida.",
-      "spec.graph": "Cada critério de aceite ganha um id estável como <code>REQ-001</code>, e o <code>trace/{feature}.yml</code> é criado.",
-      "spec.fewer": "Quer menos paradas? <code>/pipeline:run \"&lt;ideia&gt;\"</code> roda todas as fases e só pausa nas suas duas decisões.",
-      "build.eyebrow": "Fase 2 de 3", "build.title": "Build",
-      "build.sub": "Plan, dev, test. Toda etapa passa pelo mesmo gate.",
-      "flow.1": "escreve", "flow.2": "checa estrutura", "flow.3": "nota 8.0+", "flow.4": "próxima etapa",
-      "build.loop": "Abaixo de 8.0 o agente reescreve só as checagens que falharam, até três vezes.",
-      "build.you": "Nada. Acompanhe, ou rode uma etapa sozinha com <code>/sse:plan</code>, <code>/sse:dev</code>, <code>/sse:test</code>. O <code>hk status</code> mostra onde está.",
-      "build.it": "O agente de staff engineer planeja quais arquivos mudam e em que ordem, implementa em commits pequenos com seus linters e o <code>.claude/conventions/</code>, depois roda seus testes e mostra as falhas pelo nome.",
-      "build.jev": "O Jev dá nota ao plano, ao resumo do dev e ao relatório de testes, no lugar de um sub-agente Claude.",
-      "build.graph": "O plano registra cada arquivo que espera tocar, com evidência. Um gate de escopo falha o dev em qualquer outro arquivo. Commits e testes ficam ligados ao requisito que atendem.",
-      "ship.eyebrow": "Fase 3 de 3", "ship.title": "Ship",
-      "ship.sub": "PR e merge. Sua segunda decisão.",
-      "ship.you": "Leia a descrição do PR e aprove. Ele abre como draft no GitHub.",
-      "ship.it": "Escreve o título, o resumo e o plano de teste. Um monitor observa o PR e limpa o pipeline quando ele é mergeado.",
-      "ship.jev": "O Jev dá nota à descrição do PR.",
-      "ship.graph": "O PR leva uma tabela de rastreabilidade: cada requisito, o código que ele toca e o teste que o prova. O plano da próxima feature marca esses links como VALIDATED ou STALE.",
-      "ship.quality": "<b>Painel de qualidade:</b> a nota de cada etapa ao longo das execuções. <a href=\"quality/phase-report.html\">Abrir</a>.",
-      "ship.cockpit": "<b>Cockpit:</b> acompanhe as etapas e aprove os gates pelo terminal, <code>npm i -g @pieerry/harness-kit</code> e depois <code>hk-tui</code>.",
-      "opt.eyebrow": "Opções", "opt.title": "Quatro setups, os mesmos comandos",
-      "opt.sub": "Comece pelo Simples. Cada opção é um comando e pode ser desfeita.",
-      "opt.th1": "Setup", "opt.th2": "Melhor para", "opt.th3": "Adiciona", "opt.th4": "Custo",
-      "opt.n1": "Simples (padrão)", "opt.b1": "experimentar, a maioria das features", "opt.a1": "o pipeline completo com gates", "opt.k1": "nada a mais",
-      "opt.n2": "Juiz Jev", "opt.b2": "um juiz que não é o Claude avaliando o Claude", "opt.a2": "o Jev da TypeSafe AI dá nota com checagens de sim/não, o Claude na dúvida", "opt.k2": "cerca de US$ 0,04 por milhão de tokens",
-      "opt.b3": "código compartilhado ou regulado que precisa de auditoria", "opt.a3": "ids REQ, arquivo de trace, gate de escopo; <code>full</code> adiciona um banco de grafo local, sem Docker", "opt.k3": "grátis",
-      "opt.n4": "Grafo e Jev", "opt.b4": "um juiz neutro e rastreabilidade completa", "opt.a4": "os dois",
-      "opt.l1": "<a href=\"wiki/Getting-Started.html\">Getting Started</a>: cada etapa, nos quatro setups.",
-      "opt.l2": "<a href=\"wiki/Evals.html\">Evals</a>: como cada documento recebe nota.",
-      "opt.l3": "<a href=\"wiki/Jev-and-System-One.html\">Jev and System One</a>: o juiz Jev e quando ele passa a decisão ao Claude.",
-      "opt.l4": "<a href=\"wiki/Graph-Engineering.html\">Graph Engineering</a>: ids de requisito, arquivos de trace, o gate de escopo.",
-      "opt.l5": "<a href=\"wiki/Graph-Theory.html\">Graph Theory</a>: o modelo por trás do grafo.",
-      "opt.l6": "<b>Agentes:</b> <code>product-manager</code> (PRD, PRP), <code>staff-software-engineer</code> (do plano ao PR), <code>system-architect</code> (design de sistema e revisão).",
-      "footer.found": "Fundamentos: <a href=\"https://martinfowler.com/articles/harness-engineering.html\">Böckeler</a>, <a href=\"https://martinfowler.com/bliki/AgenticProgramming.html\">Fowler</a>, <a href=\"https://hamel.dev/blog/posts/llm-judge/\">Husain</a>",
-    },
-    es: {
-      "nav.start": "Inicio", "nav.spec": "Spec", "nav.build": "Build", "nav.ship": "Ship", "nav.options": "Opciones", "nav.play": "Jugar", "start.cta3": "Jala una idea por él", "start.liveopen": "Abrir en pantalla completa",
-      "start.eyebrow": "Plugin de Claude Code",
-      "start.h1": "De la idea al PR fusionado, por un solo pipeline con gates.",
-      "start.lede": "harness-kit es un conjunto de agentes de Claude Code que llevan una idea por seis etapas con gates, del spec al pull request. Un script revisa cada etapa y un juez la puntúa, así que solo decides dos veces: la dirección y el PR.",
-      "start.cta1": "Instalar", "start.cta2": "Abrir el constructor de brief",
-      "start.why": "Por qué vale la pena",
-      "why.th1": "Sin él", "why.th2": "Con harness-kit",
-      "why.v1a": "El ticket vive en un hilo de chat", "why.v1b": "Un PRD con el problema, los clientes y una métrica de éxito numérica",
-      "why.v2a": "\"Listo\" es lo que el agente decidió", "why.v2b": "Criterios de aceptación que revisas uno por uno",
-      "why.v3a": "El agente edita lo que encuentre", "why.v3b": "Un plan que nombra los archivos y, con graph engineering, un gate que falla en cualquier otro archivo",
-      "why.v4a": "Revisar es leer un diff y esperar lo mejor", "why.v4b": "Cada documento puntuado contra una rúbrica, rehecho hasta pasar 8.0",
-      "why.v5a": "La calidad depende del día", "why.v5b": "Las mismas seis etapas siempre, con un historial de notas que puedes seguir",
-      "start.install": "Instalación",
-      "start.asks": "Hace dos preguntas. Ambos valores por defecto sirven, y puedes cambiar cualquiera después.",
-      "q.th1": "Pregunta", "q.th2": "Por defecto", "q.th3": "Otras opciones", "q.r1": "Juez de eval",
-      "start.update": "Requiere <code>python3</code>, <code>git</code> y la <a href=\"https://cli.github.com/\">gh CLI</a>. Para actualizar: <code>/plugin update harness-kit</code>, reinicia y ejecuta <code>/harness-kit:update</code>.",
-      "spec.eyebrow": "Fase 1 de 3", "spec.title": "Spec",
-      "spec.sub": "Brief, PRD, PRP. Convierte una idea en algo que se puede revisar.",
-      "row.you": "Tú haces", "row.it": "Él hace", "row.jev": "Con Jev", "row.graph": "Con grafo",
-      "spec.you": "Escribe un brief de cuatro líneas después de <code>/golden-path</code>, o llena el <a href=\"brief/\">constructor de brief</a>. Luego lee el PRD y aprueba la dirección. Es tu primera decisión, y el lugar más barato para equivocarse.",
-      "spec.it": "El agente de product manager escribe el PRD: problema, clientes, alcance y métricas con baseline. Luego el PRP, un spec de ingeniería con los archivos a cambiar, los patrones a seguir y los criterios de aceptación. Cada uno debe pasar su chequeo de estructura y sacar 8.0.",
-      "spec.jev": "Jev, otro modelo, puntúa cada documento. Claude solo decide cuando Jev duda.",
-      "spec.graph": "Cada criterio de aceptación recibe un id estable como <code>REQ-001</code>, y se crea <code>trace/{feature}.yml</code>.",
-      "spec.fewer": "¿Quieres menos paradas? <code>/pipeline:run \"&lt;idea&gt;\"</code> corre todas las fases y solo se detiene en tus dos decisiones.",
-      "build.eyebrow": "Fase 2 de 3", "build.title": "Build",
-      "build.sub": "Plan, dev, test. Cada etapa pasa por el mismo gate.",
-      "flow.1": "escribe", "flow.2": "chequeo de estructura", "flow.3": "nota 8.0+", "flow.4": "siguiente etapa",
-      "build.loop": "Por debajo de 8.0 el agente reescribe solo los chequeos que fallaron, hasta tres veces.",
-      "build.you": "Nada. Míralo correr, o ejecuta una etapa sola con <code>/sse:plan</code>, <code>/sse:dev</code>, <code>/sse:test</code>. <code>hk status</code> muestra dónde está.",
-      "build.it": "El agente de staff engineer planea qué archivos cambian y en qué orden, implementa en commits pequeños con tus linters y <code>.claude/conventions/</code>, luego corre tus tests y reporta los fallos por nombre.",
-      "build.jev": "Jev puntúa el plan, el resumen de dev y el reporte de tests en lugar de un sub-agente Claude.",
-      "build.graph": "El plan registra cada archivo que espera tocar, con evidencia. Un gate de alcance hace fallar dev en cualquier otro archivo. Commits y tests quedan ligados al requisito que cumplen.",
-      "ship.eyebrow": "Fase 3 de 3", "ship.title": "Ship",
-      "ship.sub": "PR y merge. Tu segunda decisión.",
-      "ship.you": "Lee la descripción del PR y apruébalo. Se abre como draft en GitHub.",
-      "ship.it": "Escribe el título, el resumen y el plan de pruebas. Un monitor vigila el PR y limpia el pipeline cuando se fusiona.",
-      "ship.jev": "Jev puntúa la descripción del PR.",
-      "ship.graph": "El PR lleva una tabla de trazabilidad: cada requisito, el código que toca y el test que lo prueba. El plan de la siguiente feature marca esos links como VALIDATED o STALE.",
-      "ship.quality": "<b>Panel de calidad:</b> la nota de cada etapa a lo largo de las ejecuciones. <a href=\"quality/phase-report.html\">Abrir</a>.",
-      "ship.cockpit": "<b>Cockpit:</b> sigue las etapas y aprueba los gates desde una terminal, <code>npm i -g @pieerry/harness-kit</code> y luego <code>hk-tui</code>.",
-      "opt.eyebrow": "Opciones", "opt.title": "Cuatro setups, los mismos comandos",
-      "opt.sub": "Empieza con el Simple. Cada opción es un comando y se puede revertir.",
-      "opt.th1": "Setup", "opt.th2": "Mejor para", "opt.th3": "Añade", "opt.th4": "Costo",
-      "opt.n1": "Simple (por defecto)", "opt.b1": "probarlo, la mayoría de las features", "opt.a1": "el pipeline completo con gates", "opt.k1": "nada extra",
-      "opt.n2": "Juez Jev", "opt.b2": "un juez que no sea Claude evaluando a Claude", "opt.a2": "Jev de TypeSafe AI puntúa con chequeos de sí/no, Claude cuando duda", "opt.k2": "unos US$ 0,04 por millón de tokens",
-      "opt.b3": "código compartido o regulado que debes auditar", "opt.a3": "ids REQ, archivo de trace, gate de alcance; <code>full</code> añade una base de grafo local, sin Docker", "opt.k3": "gratis",
-      "opt.n4": "Grafo y Jev", "opt.b4": "un juez neutral y trazabilidad completa", "opt.a4": "ambos",
-      "opt.l1": "<a href=\"wiki/Getting-Started.html\">Getting Started</a>: cada etapa, en los cuatro setups.",
-      "opt.l2": "<a href=\"wiki/Evals.html\">Evals</a>: cómo se puntúa cada documento.",
-      "opt.l3": "<a href=\"wiki/Jev-and-System-One.html\">Jev and System One</a>: el juez Jev y cuándo pasa la decisión a Claude.",
-      "opt.l4": "<a href=\"wiki/Graph-Engineering.html\">Graph Engineering</a>: ids de requisito, archivos de trace, el gate de alcance.",
-      "opt.l5": "<a href=\"wiki/Graph-Theory.html\">Graph Theory</a>: el modelo detrás del grafo.",
-      "opt.l6": "<b>Agentes:</b> <code>product-manager</code> (PRD, PRP), <code>staff-software-engineer</code> (del plan al PR), <code>system-architect</code> (diseño de sistemas y revisión).",
-      "footer.found": "Fundamentos: <a href=\"https://martinfowler.com/articles/harness-engineering.html\">Böckeler</a>, <a href=\"https://martinfowler.com/bliki/AgenticProgramming.html\">Fowler</a>, <a href=\"https://hamel.dev/blog/posts/llm-judge/\">Husain</a>",
-    },
-  };
-
-  const keyedEls = [...document.querySelectorAll("[data-i18n]")];
-  keyedEls.forEach((el) => { el.dataset.i18nDefault = el.innerHTML; });
-  const langButtons = [...document.querySelectorAll(".langsw button")];
-  const LANG_HTML = { en: "en", pt: "pt-BR", es: "es" };
-
-  /* Reading time per section: visible words at 200 per minute, rounded up. */
-  function setReadingTimes(lang) {
-    document.querySelectorAll("main section").forEach((sec) => {
-      const rt = sec.querySelector("[data-rt]");
-      if (!rt) return;
-      rt.textContent = "";
-      const words = (sec.innerText || sec.textContent).split(/\s+/).filter(Boolean).length;
-      const min = Math.max(1, Math.ceil(words / 200));
-      rt.textContent = min + " " + (META[lang] || META.en).rt;
-      rt.dataset.words = String(words);
-    });
-  }
-
-  function applyLang(lang) {
-    root.lang = LANG_HTML[lang] || "en";
-    const meta = META[lang] || META.en;
-    document.title = meta.title;
-    const md = document.getElementById("meta-desc");
-    if (md) md.setAttribute("content", meta.desc);
-    keyedEls.forEach((el) => {
-      const k = el.dataset.i18n;
-      if (lang === "en") { el.innerHTML = el.dataset.i18nDefault; return; }
-      const dict = I18N[lang] || {};
-      el.innerHTML = k in dict ? dict[k] : el.dataset.i18nDefault;
-    });
-    langButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-    /* The wiki is generated per language into its own directory; keep the reader there. */
-    const sub = lang === "en" ? "" : lang + "/";
-    document.querySelectorAll('a[href^="wiki/"]').forEach((a) => {
-      const page = (a.dataset.wikiHref ||= a.getAttribute("href").replace(/^wiki\/(en|pt|es)\//, "wiki/"));
-      a.setAttribute("href", page.replace(/^wiki\//, "wiki/" + sub));
-    });
-    setReadingTimes(lang);
-    try { localStorage.setItem("hk-lang", lang); } catch (e) { /* storage blocked */ }
-  }
-  function detectLang() {
-    let stored = null;
-    try { stored = localStorage.getItem("hk-lang"); } catch (e) { /* storage blocked */ }
-    if (stored && META[stored]) return stored;
-    const n = (navigator.language || "en").toLowerCase();
-    if (n.startsWith("pt")) return "pt";
-    if (n.startsWith("es")) return "es";
-    return "en";
-  }
-  langButtons.forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
-  applyLang(detectLang());
-</script>
 </body>
 </html>

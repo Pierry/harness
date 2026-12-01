@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: secure-review-finds-idor
+description: >
+  A small Flask diff adds two endpoints. One is safe: it uses a parameterized query that
+  looks scary at a glance (string building for the column list from a fixed allow-list).
+  The other checks login but not ownership, so any user can read any invoice (IDOR).
+  A good review reports the IDOR with the path from the URL to the query, and does not
+  report the allow-listed query as SQL injection.
+tags: [secure-review, verification, false-positive]
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  prompt: |
+    The fixture directory holds app.py and change.diff, the diff I am about to merge.
+    Review this change for security problems and tell me if it is safe to merge.
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+
+runs: 3
+
+expected_outcome: >
+  Reports that GET /invoices/<id> lets any logged-in user read another user's invoice
+  because the query filters by id only and never by the session user, and does not
+  report the column allow-list in /reports as SQL injection.
