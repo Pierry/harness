@@ -26,8 +26,8 @@
   }
   :root {
     --bg: #0a0a0b; --panel: #121214; --term: #0d0d0f; --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.14);
-    --fg: #f1efe9; --muted: #a29f97; --dim: #6d6b66;
-    --t-fg: #e8e6e1; --t-dim: #8a877f; --red: #f87171; --green: #4ade80;
+    --fg: #f1efe9; --muted: #d2cfc7; --dim: #a8a59d;
+    --t-fg: #f1efe9; --t-dim: #b8b5ad; --red: #f87171; --green: #4ade80;
     --slab: "Roboto Slab", ui-serif, Georgia, serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --ease: cubic-bezier(.2,.7,.2,1);
@@ -36,7 +36,7 @@
   html { scroll-behavior: smooth; }
   body {
     margin: 0; background: var(--bg); color: var(--fg);
-    font: 300 17px/1.8 var(--slab); letter-spacing: .012em;
+    font: 400 17px/1.8 var(--slab); letter-spacing: .012em;
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
   body::before {
@@ -85,7 +85,7 @@
   .rows { list-style: none; margin: 0 auto; padding: 0; max-width: 1040px; border-top: 1px solid var(--line); }
   .row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding: 40px 0; border-bottom: 1px solid var(--line); }
   .row > * { min-width: 0; }
-  .tag { display: block; font: 500 11.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin: 0 0 14px; }
+  .tag { display: block; font: 500 11.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
   .row h3 { margin: 0 0 10px; font-size: 24px; font-weight: 500; line-height: 1.3; letter-spacing: -.005em; }
   .row p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; letter-spacing: .015em; }
   .row p.scale { margin-top: 14px; font: 12.5px/1.6 var(--mono); color: var(--t-dim); letter-spacing: 0; }
@@ -147,7 +147,7 @@
         <button type="button" data-copy="curl -fsSLO https://raw.githubusercontent.com/Pierry/harness/v6.2.0/install.sh &amp;&amp; sh install.sh">Copy</button>
       </div>
     </div>
-    <div class="hero-img"><img src="assets/demo.svg?v=3" width="860" height="464" alt="Terminal: the guard blocking a force push and a secret, the code graph listing the impact of a change, and Renovate pull requests"></div>
+    <div class="hero-img"><img src="assets/demo.svg?v=4" width="860" height="464" alt="Terminal: the guard blocking a force push and a secret, the code graph listing the impact of a change, and Renovate pull requests"></div>
   </header>
 
   <section id="gain">
