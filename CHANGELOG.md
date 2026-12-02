@@ -1,5 +1,14 @@
 # Changelog
 
+## 6.1.0 (2026-12-02)
+
+Added
+- `pr-risk` skill: rates a pull request Rare, Low, Medium, High, Critical or No-go and explains
+  it in five plain lines, grounded in a NIST SP 800-53 Rev 5 control and NVD data.
+- `scripts/nist.py`: looks up SP 800-53 controls in NIST's OSCAL catalog (pinned commit, cached
+  in `.harness/nist/`) and CVEs in the NVD API, with CVSS, CWE and CISA KEV status.
+- Eval `pr-risk-rates-idor`.
+
 ## 6.0.0 (2026-12-01)
 
 A rewrite around what kept paying off. The plugin is now `harness@harness`.

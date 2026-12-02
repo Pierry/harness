@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "harness",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "A small, open harness for Claude Code: a guard hook against secrets and destructive commands, a Joern code graph, security and dependency skills, and a Renovate preset that keeps dependencies and pinned skills current.",
   "author": {
     "name": "Pierry Borges",

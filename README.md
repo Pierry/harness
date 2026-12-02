@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/Pierry/harness/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pierry/harness/ci.yml?branch=main&label=ci" alt="ci"></a>
   <a href="https://github.com/Pierry/harness/actions/workflows/security.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pierry/harness/security.yml?branch=main&label=security" alt="security"></a>
-  <a href="https://github.com/Pierry/harness/releases"><img src="https://img.shields.io/badge/version-6.0.0-111113" alt="version"></a>
+  <a href="https://github.com/Pierry/harness/releases"><img src="https://img.shields.io/badge/version-6.1.0-111113" alt="version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111113" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-4ADE80" alt="Claude Code plugin">
 </p>
@@ -45,6 +45,7 @@ harness is one plugin that handles all three, with plain files and no server.
 | **Safe updates** | Renovate preset: patch and minor merge on green CI after a 3-day cooldown, majors wait for you, security fixes skip the wait, actions pinned to SHAs. |
 | **Pinned skills** | Cloudflare's and Trail of Bits' security skills, locked to a reviewed commit. Updates arrive as a PR, never automerged. |
 | **Security CI** | TruffleHog, Semgrep, zizmor and OSV-Scanner. No account, no token. |
+| **PR risk** | `/harness:pr-risk 123` rates a pull request Rare, Low, Medium, High, Critical or No-go, and explains it in five plain lines: the problem, what could happen, the NIST SP 800-53 control it rests on (looked up in NIST's official catalog, with CVE data from the NVD) and the fix. |
 | **Reviews** | `/harness:secure-review` reports only findings it can trace from attacker input to the sink. `/harness:skill-audit` vets a plugin before you install it. `/harness:deps` triages update PRs. |
 | **Code graph** | `/harness:graph` uses [Joern](https://joern.io) to list callers, the impact of a diff and the tests to run, in any language Joern parses. |
 
@@ -61,9 +62,27 @@ graph.py dead                   # candidates, not verdicts
 
 It sees static calls only. Reflection, dependency injection, routes and calls from other services are invisible, so `impact` is a lower bound.
 
+## PR risk
+
+```
+/harness:pr-risk 123
+```
+
+```
+Risk: Critical. Not acceptable to merge.
+Problem: the new GET /invoices/<id> route (app.py:23) returns any invoice to any logged-in user.
+What could happen: anyone who signs up can count through invoice numbers and read every customer's invoices.
+NIST: SP 800-53 AC-3 "Access Enforcement".
+Fix: filter the query by the logged-in user so other invoices return 404; that brings it to Low.
+```
+
+Rare and Low are fine to merge, Medium needs a follow-up, High and above wait for a fix. The
+control text comes from NIST's OSCAL catalog pinned to a commit, and CVE scores, weaknesses
+and CISA known-exploited status from the NVD API (`scripts/nist.py`).
+
 ## Quality
 
-70 tests run in CI: the guard against commands that must and must not be blocked, the graph against a real Joern export, the scanner against a malicious plugin, and every pin in the repo. The plugin is validated with `claude plugin validate --strict` and the preset with `renovate-config-validator --strict`. Two eval cases run with `claude plugin eval`.
+81 tests run in CI: the guard against commands that must and must not be blocked, the graph against a real Joern export, the scanner against a malicious plugin, the NIST lookups against real catalog and NVD data, and every pin in the repo. The plugin is validated with `claude plugin validate --strict` and the preset with `renovate-config-validator --strict`. Three eval cases run with `claude plugin eval`.
 
 ## License
 
