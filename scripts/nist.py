@@ -57,9 +57,16 @@ def cache_dir():
 def fetch(url, timeout=60):
     if urllib.parse.urlsplit(url).scheme != "https":
         fail(f"refusing non-https url: {url}", 2)
+    # An opener with only the HTTPS handler: file://, ftp:// and plain http:// cannot be opened.
+    opener = urllib.request.OpenerDirector()
+    for handler in (
+        urllib.request.HTTPSHandler(),
+        urllib.request.HTTPRedirectHandler(),
+        urllib.request.HTTPErrorProcessor(),
+    ):
+        opener.add_handler(handler)
     try:
-        req = urllib.request.Request(url, headers=UA)  # noqa: S310 - https checked above
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310
+        with opener.open(urllib.request.Request(url, headers=UA), timeout=timeout) as r:  # noqa: S310
             return r.read()
     except (urllib.error.URLError, TimeoutError) as e:
         fail(f"could not reach {urllib.parse.urlsplit(url).netloc}: {e}", 4)
