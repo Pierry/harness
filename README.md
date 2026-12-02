@@ -1,103 +1,70 @@
-# harness
+<p align="center">
+  <img src="docs/assets/logo.svg" width="88" alt="harness logo">
+</p>
 
-A small, open harness for Claude Code. It does four things:
+<h1 align="center">harness</h1>
 
-- **Guards** every shell command and file write: no `rm -rf ~`, no force push, no piping a
-  download into a shell, no secrets written to disk.
-- **Keeps dependencies current** with a Renovate preset: small updates merge on green CI after a
-  3-day cooldown, majors wait for you, and the Claude plugins you trust stay pinned to a
-  reviewed commit.
-- **Reviews for security** with skills that report only verified findings, and pulls in
-  Cloudflare's and Trail of Bits' security skills, pinned.
-- **Maps the code** with a Joern call graph, so the agent can answer "what does this change
-  break" and "is this function used" with more than grep.
+<p align="center">
+  <b>Safety rails for Claude Code.</b><br>
+  Stop the destructive command, keep secrets off disk, keep dependencies current without letting a poisoned release in.
+</p>
 
-Everything is plain files: Python standard library, JSON, Markdown. No server, no account.
+<p align="center">
+  <a href="https://github.com/Pierry/harness/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pierry/harness/ci.yml?branch=main&label=ci" alt="ci"></a>
+  <a href="https://github.com/Pierry/harness/actions/workflows/security.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pierry/harness/security.yml?branch=main&label=security" alt="security"></a>
+  <a href="https://github.com/Pierry/harness/releases"><img src="https://img.shields.io/badge/version-6.0.0-111113" alt="version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111113" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Claude%20Code-plugin-4ADE80" alt="Claude Code plugin">
+</p>
+
+<p align="center">
+  <img src="docs/assets/demo.svg" width="760" alt="The guard blocking a force push and a secret, the graph listing what a change affects, and Renovate PRs">
+</p>
+
+## The problem
+
+An agent runs commands with your permissions. One bad `rm`, one force push or one API key pasted into a file is enough to lose work or leak a credential. Meanwhile dependencies drift, and the newest release of a package is exactly where supply-chain attacks land, usually caught within days. The skills and plugins you install change under you too.
+
+harness is one plugin that handles all three, with plain files and no server.
 
 ## Install
 
 ```
 /plugin marketplace add Pierry/harness
 /plugin install harness@harness
-```
-
-Then, in a repository you want to set up:
-
-```
 /harness:setup
 ```
 
-It writes `renovate.json`, `.github/workflows/security.yml` and `.claude/settings.json`, merging
-into what you already have and showing each diff. Two steps are yours: install the
-[Renovate app](https://github.com/apps/renovate), and require the CI checks on your default
-branch so automerge has something to wait for.
-
-Optional: `brew install joern` (or [any platform](https://docs.joern.io/installation), Java 17+)
-for the code graph.
+`/harness:setup` adds `renovate.json`, a security workflow and pinned plugins to your repo, showing every diff. Then install the [Renovate app](https://github.com/apps/renovate) and require CI on your default branch.
 
 ## What you get
 
-| Part | What it does |
+| | |
 |---|---|
-| `hooks/` guard | Denies destructive commands and writes that contain an API key, token or private key. A tripwire, not a sandbox. `HARNESS_GUARD=off` disables it. |
-| `/harness:secure-review` | Reviews a diff, branch or PR. Runs gitleaks, Semgrep, OSV-Scanner and zizmor first, then checks each candidate for attacker control and a reachable path before reporting it. |
-| `/harness:deps` | Lists vulnerable and outdated packages, and judges an update PR: release age, publisher, provenance, install scripts. |
-| `/harness:skill-audit` | Vets a skill, plugin or MCP server before you install or update it: what runs automatically, what it reads, where it sends data. |
-| `/harness:graph` | Callers, callees, impact of a diff with the tests that cover it, and dead-code candidates, from a Joern call graph in SQLite. |
-| `/harness:setup` | Puts the preset, the workflow and the pinned plugins into a repo. |
-| `renovate/default.json` | The preset. Extend it with `github>Pierry/harness//renovate/default`. |
-| `templates/security.yml` | TruffleHog, Semgrep, zizmor and OSV-Scanner, every action pinned to a SHA, `permissions: {}` by default. |
+| **Guard** | Blocks `rm -rf ~`, force push, `git reset --hard`, downloads piped into a shell, credential uploads, and any write containing an API key, token or private key. |
+| **Safe updates** | Renovate preset: patch and minor merge on green CI after a 3-day cooldown, majors wait for you, security fixes skip the wait, actions pinned to SHAs. |
+| **Pinned skills** | Cloudflare's and Trail of Bits' security skills, locked to a reviewed commit. Updates arrive as a PR, never automerged. |
+| **Security CI** | TruffleHog, Semgrep, zizmor and OSV-Scanner. No account, no token. |
+| **Reviews** | `/harness:secure-review` reports only findings it can trace from attacker input to the sink. `/harness:skill-audit` vets a plugin before you install it. `/harness:deps` triages update PRs. |
+| **Code graph** | `/harness:graph` uses [Joern](https://joern.io) to list callers, the impact of a diff and the tests to run, in any language Joern parses. |
 
-## Pinned third-party skills
+## Code graph
 
-`security-audit` from [Cloudflare](https://github.com/cloudflare/security-audit-skill) ships in
-this marketplace, pinned to a commit. `/harness:setup` also enables four plugins from
-[Trail of Bits](https://github.com/trailofbits/skills), pinned the same way:
-`differential-review`, `fp-check`, `supply-chain-risk-auditor` and `insecure-defaults`.
-
-A plugin update is new code and new instructions running with your permissions, so the preset
-never automerges one. Renovate opens a PR with the new commit; run `/harness:skill-audit` on the
-diff and merge it yourself.
-
-## The code graph
-
-`/harness:graph` runs it for you. By hand, from a clone:
+Optional. Needs `brew install joern` ([other platforms](https://docs.joern.io/installation)).
 
 ```
-python3 scripts/graph.py build                 # Joern parses the repo, SQLite stores the graph
-python3 scripts/graph.py impact --diff main    # changed methods, callers, covering tests
-python3 scripts/graph.py callers charge -d 3
-python3 scripts/graph.py dead
+graph.py build                  # about 10 s for a small repo
+graph.py impact --diff main     # changed methods, their callers, the tests that cover them
+graph.py callers charge -d 3
+graph.py dead                   # candidates, not verdicts
 ```
 
-It works for every language Joern parses: Java, Kotlin, Python, JavaScript, TypeScript, Go,
-C, C++, C#, PHP, Ruby, Swift, Rust. A 1,200-line TypeScript project builds in about 10 seconds.
-It sees static calls only, so reflection, dependency injection, routes, callbacks passed as
-values and calls from other services are invisible: `impact` is a lower bound and `dead` is a
-list of candidates. The skill tells the agent to say so.
+It sees static calls only. Reflection, dependency injection, routes and calls from other services are invisible, so `impact` is a lower bound.
 
-## How it is tested
+## Quality
 
-- `tests/`: 70 tests. The guard against commands and secrets that must and must not be
-  blocked, the graph against a real Joern export (and against Joern itself when installed),
-  the scanner against a malicious fixture, and the package: pinned SHAs, manifests, the
-  Renovate pin regex.
-- `evals/`: two cases for `claude plugin eval`, each run with and without the plugin. One
-  checks that the security review finds an IDOR and does not report a safe query as
-  injection; the other that the skill audit blocks a plugin that exfiltrates credentials.
-  Last run (2026-12-01, 3 runs per arm): 12 of 12 passed, delta 0. The current model solves
-  both without the plugin, so today they guard against regressions in the skills; they are
-  not evidence that the plugin adds anything. Harder cases are welcome.
-- CI validates the plugin and marketplace with `claude plugin validate --strict`, the preset
-  with `renovate-config-validator --strict`, and scans our own skills with `skill_scan.py`.
-
-## Upgrading from harness-kit 5
-
-Version 6 is a rewrite. The PRD/PRP pipeline, the LLM judge, the TUI and the site animations
-are gone: they cost more tokens than they saved, and the judge was never calibrated against
-people. The Joern graph stayed, and now needs no database. Uninstall the old plugin with
-`/plugin uninstall harness-kit@harness-kit`, then install as above.
+70 tests run in CI: the guard against commands that must and must not be blocked, the graph against a real Joern export, the scanner against a malicious plugin, and every pin in the repo. The plugin is validated with `claude plugin validate --strict` and the preset with `renovate-config-validator --strict`. Two eval cases run with `claude plugin eval`.
 
 ## License
 
-MIT. Security issues: see [SECURITY.md](SECURITY.md).
+[MIT](LICENSE). Report vulnerabilities privately, see [SECURITY.md](SECURITY.md).

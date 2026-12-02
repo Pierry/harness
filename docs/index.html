@@ -3,57 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>harness: a small, open harness for Claude Code</title>
-<meta name="description" content="A guard hook, a Renovate preset, security skills and a Joern code graph for Claude Code. Plain files, no server.">
+<title>harness · Safety rails for Claude Code</title>
+<meta name="description" content="Stop destructive commands, keep secrets off disk, and keep dependencies current without letting a poisoned release in. An open-source Claude Code plugin.">
+<meta property="og:title" content="harness · Safety rails for Claude Code">
+<meta property="og:description" content="Stop destructive commands, keep secrets off disk, keep dependencies current safely.">
+<meta property="og:image" content="https://pierry.github.io/harness/assets/demo.svg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
 <style>
-  :root { --fg: #1a1a1a; --muted: #6b6b6b; --bg: #fafaf8; --code: #f0efeb; --line: #e4e2dc; --link: #1f5fbf; }
-  @media (prefers-color-scheme: dark) {
-    :root { --fg: #e8e6e1; --muted: #9a978f; --bg: #141413; --code: #1f1f1d; --line: #2c2b28; --link: #8ab4f8; }
-  }
+  :root { --bg: #0b0b0c; --panel: #141416; --line: #232327; --fg: #ededea; --muted: #9a9892; --accent: #4ade80; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg);
-    font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 40rem; margin: 0 auto; padding: 4rem 1.25rem 5rem; }
-  h1 { font-size: 1.6rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
-  h2 { font-size: 1rem; margin: 2.5rem 0 .5rem; }
-  p, li { margin: .5rem 0; }
-  .lede { color: var(--muted); margin: 0 0 2rem; }
-  a { color: var(--link); text-underline-offset: 3px; }
-  code, pre { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-  code { background: var(--code); padding: .1em .3em; border-radius: 4px; }
-  pre { background: var(--code); padding: .9rem 1rem; border-radius: 6px; overflow-x: auto; }
-  pre code { background: none; padding: 0; }
-  ul { padding-left: 1.1rem; }
-  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; }
+  .brand img { width: 28px; height: 28px; }
+  nav a.gh { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav a.gh:hover { color: var(--fg); }
+  header { text-align: center; padding: 72px 0 40px; }
+  h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 18px; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 19px; max-width: 600px; margin: 0 auto 32px; }
+  .install { display: inline-flex; align-items: center; gap: 14px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 12px 12px 18px; font: 15px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .install code { color: var(--fg); }
+  .install code b { color: var(--accent); font-weight: 400; }
+  button { background: var(--fg); color: var(--bg); border: 0; border-radius: 7px; padding: 8px 14px;
+    font: 600 13px ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
+  button:hover { opacity: .9; }
+  .demo { margin: 48px auto 0; max-width: 820px; }
+  .demo img { width: 100%; height: auto; display: block; border-radius: 14px; border: 1px solid var(--line);
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,.6); }
+  section { padding: 72px 0 24px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 24px; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .nw { white-space: nowrap; }
+  footer { border-top: 1px solid var(--line); margin-top: 72px; padding: 28px 0 48px; color: var(--muted); font-size: 14px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer a { color: var(--muted); }
 </style>
 </head>
 <body>
-<main>
-  <h1>harness</h1>
-  <p class="lede">A small, open harness for Claude Code. Plain files, no server, no account.</p>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="">harness</a>
+    <a class="gh" href="https://github.com/Pierry/harness">GitHub →</a>
+  </nav>
 
-  <pre><code>/plugin marketplace add Pierry/harness
-/plugin install harness@harness
-/harness:setup</code></pre>
+  <header>
+    <h1>Safety rails for<br><span>Claude Code</span></h1>
+    <p class="sub">Stop the destructive command, keep secrets off disk, and keep dependencies current without letting a poisoned release in.</p>
+    <div class="install">
+      <code><b>/plugin</b> marketplace add Pierry/harness</code>
+      <button type="button" data-copy="/plugin marketplace add Pierry/harness&#10;/plugin install harness@harness&#10;/harness:setup">Copy install</button>
+    </div>
+    <div class="demo"><img src="assets/demo.svg" alt="The guard blocking a force push and a secret, the code graph listing the impact of a change, and Renovate pull requests"></div>
+  </header>
 
-  <h2>What it does</h2>
-  <ul>
-    <li><b>Guards</b> every command and write: no <code>rm -rf ~</code>, no force push, no piping a download into a shell, no secrets on disk.</li>
-    <li><b>Keeps dependencies current</b> with a Renovate preset: small updates merge on green CI after a 3-day cooldown, majors wait for you.</li>
-    <li><b>Pins the skills you trust</b>, Cloudflare's and Trail of Bits' security skills included, and asks for review before any of them change.</li>
-    <li><b>Reviews for security</b> and reports only findings it can trace from attacker input to the sink.</li>
-    <li><b>Maps the code</b> with a Joern call graph: callers, the impact of a diff, the tests that cover it, unused functions.</li>
-  </ul>
+  <section>
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><h3>Guard</h3><p>Blocks <span class="nw">rm -rf</span>, force push, <span class="nw">reset --hard</span>, downloads piped into a shell, and any write that contains a key or token.</p></div>
+      <div class="card"><h3>Safe updates</h3><p>Renovate preset: small updates merge on green CI after a 3-day cooldown. Majors wait for you. Security fixes go first.</p></div>
+      <div class="card"><h3>Pinned skills</h3><p>Cloudflare and Trail of Bits security skills, locked to a reviewed commit. Every update is a PR you approve.</p></div>
+      <div class="card"><h3>Security CI</h3><p>TruffleHog, Semgrep, zizmor and OSV-Scanner, pinned to SHAs. No account, no token.</p></div>
+      <div class="card"><h3>Verified reviews</h3><p>Findings are reported only when the path from attacker input to the sink is traced.</p></div>
+      <div class="card"><h3>Code graph</h3><p>Joern call graph: what a diff breaks and which tests to run, in any language Joern parses.</p></div>
+    </div>
+  </section>
 
-  <h2>What it is not</h2>
-  <p>Not a sandbox, not a pipeline, not a judge. The guard is a tripwire for accidents, the graph sees static calls only, and a clean scan means no pattern matched, not that the code is safe.</p>
-
-  <h2>Read more</h2>
-  <p><a href="https://github.com/Pierry/harness#readme">README</a> · <a href="https://github.com/Pierry/harness/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/Pierry/harness/blob/main/SECURITY.md">Security</a></p>
-
-  <footer>MIT · <a href="https://github.com/Pierry/harness">github.com/Pierry/harness</a></footer>
-</main>
+  <footer>
+    <span>MIT licensed · open source</span>
+    <span><a href="https://github.com/Pierry/harness#readme">Docs</a> · <a href="https://github.com/Pierry/harness/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/Pierry/harness/blob/main/SECURITY.md">Security</a></span>
+  </footer>
+</div>
+<script>
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      navigator.clipboard.writeText(b.dataset.copy).then(function () {
+        b.textContent = "Copied";
+        setTimeout(function () { b.textContent = "Copy install"; }, 1500);
+      });
+    });
+  });
+</script>
 </body>
 </html>
