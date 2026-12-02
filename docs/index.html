@@ -70,7 +70,9 @@
     padding: 11px 18px; white-space: nowrap; background: var(--fg); color: var(--bg); transition: background .3s;
   }
   button.ok { background: var(--green); }
-  .hero-img { margin: 64px auto 0; max-width: 880px; }
+  .alt { margin: 18px auto 0; color: var(--dim); font-size: 14px; letter-spacing: .02em; }
+  .alt code { font: 12.5px var(--mono); color: var(--muted); letter-spacing: 0; word-break: break-all; }
+  .hero-img { margin: 56px auto 0; max-width: 880px; }
   .hero-img img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line2); box-shadow: 0 40px 100px -40px rgba(0,0,0,.9); }
 
   section { padding: 120px 0 0; }
@@ -140,13 +142,14 @@
 
 <main class="wrap">
   <header>
-    <a class="kicker" href="https://github.com/Pierry/harness/blob/main/CHANGELOG.md"><span>v6.1</span> &nbsp;open source Claude Code plugin</a>
+    <a class="kicker" href="https://github.com/Pierry/harness/blob/main/CHANGELOG.md"><span>v6.2</span> &nbsp;open source Claude Code plugin</a>
     <h1>Safety rails for<br><span>Claude Code</span></h1>
     <p class="sub">Stop the destructive command, keep secrets off disk, keep dependencies current, and know the security risk of a pull request before you merge it.</p>
     <div class="install">
       <code><span class="prompt">&gt; </span>/plugin marketplace add Pierry/harness</code>
       <button type="button" data-copy="/plugin marketplace add Pierry/harness&#10;/plugin install harness@harness&#10;/harness:setup">Copy install</button>
     </div>
+    <p class="alt">Codex: <code>curl -fsSLO https://raw.githubusercontent.com/Pierry/harness/v6.2.0/install.sh &amp;&amp; sh install.sh</code></p>
     <div class="hero-img"><img src="assets/demo.svg?v=3" width="860" height="464" alt="Terminal: the guard blocking a force push and a secret, the code graph listing the impact of a change, and Renovate pull requests"></div>
   </header>
 

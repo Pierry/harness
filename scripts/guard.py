@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""PreToolUse guard for Claude Code.
+"""PreToolUse guard for Claude Code and Codex.
 
 Reads the hook payload on stdin and denies two kinds of tool call:
 
   Bash         commands that destroy work, pipe the network into a shell,
                or ship credentials off the machine
   Write/Edit   content that carries a live-looking secret
+  apply_patch  the same, for lines a Codex patch adds
 
 It is a tripwire, not a sandbox: a determined agent can phrase around a regex.
 It exists to stop the common accident, cheaply, on every call. Set
@@ -107,21 +108,50 @@ def written_text(tool: str, inp: dict) -> str:
     return ""
 
 
+PATCH_FILE = re.compile(r"^\*\*\* (?:Add|Update) File: (.+)$|^\+\+\+ (?:b/)?(.+)$")
+
+
+def patch_additions(patch: str) -> list[tuple[str, str]]:
+    """Added lines per file from a Codex apply_patch body or a unified diff."""
+    files: dict[str, list[str]] = {}
+    path = "the patch"
+    for line in patch.splitlines():
+        m = PATCH_FILE.match(line)
+        if m:
+            path = (m.group(1) or m.group(2)).strip()
+            continue
+        if line.startswith("+"):
+            files.setdefault(path, []).append(line[1:])
+    return [(p, "\n".join(lines)) for p, lines in files.items()]
+
+
+def secret_reason(path: str, hit: str) -> str:
+    article = "an" if hit[0] in "AEIOU" else "a"
+    return (
+        f"{path} contains {article} {hit}. Keep secrets in the environment "
+        "or a secret manager, and write a placeholder here."
+    )
+
+
 def decide(payload: dict) -> str | None:
     tool = payload.get("tool_name", "")
     inp = payload.get("tool_input") or {}
     if tool == "Bash":
-        return check_bash(inp.get("command", ""))
+        command = inp.get("command", "")
+        if isinstance(command, list):
+            command = " ".join(map(str, command))
+        return check_bash(command)
+    if tool == "apply_patch":  # Codex file edits: the patch is in tool_input.command
+        for path, text in patch_additions(str(inp.get("command") or inp.get("patch") or "")):
+            hit = find_secret(text)
+            if hit:
+                return secret_reason(path, hit)
+        return None
     text = written_text(tool, inp)
     if text:
         hit = find_secret(text)
         if hit:
-            path = inp.get("file_path") or inp.get("notebook_path") or "the file"
-            article = "an" if hit[0] in "AEIOU" else "a"
-            return (
-                f"{path} contains {article} {hit}. Keep secrets in the environment "
-                "or a secret manager, and write a placeholder here."
-            )
+            return secret_reason(inp.get("file_path") or inp.get("notebook_path") or "the file", hit)
     return None
 
 
