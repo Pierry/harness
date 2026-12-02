@@ -1,4 +1,4 @@
-# Working on harness
+# Contributing
 
 - Scripts use the Python standard library only. No new runtime dependencies.
 - Before a commit: `uvx ruff check scripts tests && uvx ruff format --check scripts tests`,
