@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="464" viewBox="0 0 860 464">
 <rect width="860" height="464" rx="14" fill="#111113"/>
-<circle cx="24" cy="22" r="6" fill="#F87171"/><circle cx="44" cy="22" r="6" fill="#FBBF24"/><circle cx="64" cy="22" r="6" fill="#4ADE80"/>
+<circle cx="24" cy="22" r="6" fill="#2C2C30"/><circle cx="44" cy="22" r="6" fill="#2C2C30"/><circle cx="64" cy="22" r="6" fill="#2C2C30"/>
 <text x="430" y="27" fill="#8A877F" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" text-anchor="middle">claude code + harness</text>
 <g style="white-space:pre" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" xml:space="preserve">
 <text x="28" y="56"><tspan fill="#8A877F">#&#160;1.&#160;the&#160;guard&#160;stops&#160;the&#160;accident&#160;before&#160;it&#160;runs</tspan></text>
-<text x="28" y="80"><tspan fill="#7DD3FC">&gt;&#160;</tspan><tspan fill="#E8E6E1">git&#160;push&#160;--force&#160;origin&#160;main</tspan></text>
+<text x="28" y="80"><tspan fill="#8A877F">&gt;&#160;</tspan><tspan fill="#E8E6E1">git&#160;push&#160;--force&#160;origin&#160;main</tspan></text>
 <text x="28" y="104"><tspan fill="#F87171">&#160;&#160;✗&#160;harness&#160;guard:&#160;</tspan><tspan fill="#E8E6E1">this&#160;command&#160;force-pushes&#160;without&#160;a&#160;lease.</tspan></text>
-<text x="28" y="152"><tspan fill="#7DD3FC">&gt;&#160;</tspan><tspan fill="#E8E6E1">write&#160;config.py&#160;&#160;</tspan><tspan fill="#8A877F">KEY&#160;=&#160;&#x27;AKIA…&#x27;</tspan></text>
+<text x="28" y="152"><tspan fill="#8A877F">&gt;&#160;</tspan><tspan fill="#E8E6E1">write&#160;config.py&#160;&#160;</tspan><tspan fill="#8A877F">KEY&#160;=&#160;&#x27;AKIA…&#x27;</tspan></text>
 <text x="28" y="176"><tspan fill="#F87171">&#160;&#160;✗&#160;harness&#160;guard:&#160;</tspan><tspan fill="#E8E6E1">config.py&#160;contains&#160;an&#160;AWS&#160;access&#160;key.</tspan></text>
 <text x="28" y="224"><tspan fill="#8A877F">#&#160;2.&#160;the&#160;graph&#160;says&#160;what&#160;a&#160;change&#160;breaks,&#160;and&#160;which&#160;tests&#160;to&#160;run</tspan></text>
-<text x="28" y="248"><tspan fill="#7DD3FC">$&#160;</tspan><tspan fill="#E8E6E1">graph.py&#160;impact&#160;--diff&#160;main</tspan></text>
-<text x="28" y="272"><tspan fill="#4ADE80">&#160;&#160;changed&#160;&#160;</tspan><tspan fill="#E8E6E1">charge&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;app/payments.py:1</tspan></text>
-<text x="28" y="296"><tspan fill="#4ADE80">&#160;&#160;callers&#160;&#160;</tspan><tspan fill="#E8E6E1">checkout&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;app/orders.py:8&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</tspan><tspan fill="#8A877F">[d1]</tspan></text>
-<text x="28" y="320"><tspan fill="#4ADE80">&#160;&#160;tests&#160;&#160;&#160;&#160;</tspan><tspan fill="#E8E6E1">test_checkout&#160;&#160;&#160;tests/test_orders.py:4&#160;&#160;</tspan><tspan fill="#8A877F">[d2]</tspan></text>
+<text x="28" y="248"><tspan fill="#8A877F">$&#160;</tspan><tspan fill="#E8E6E1">graph.py&#160;impact&#160;--diff&#160;main</tspan></text>
+<text x="28" y="272"><tspan fill="#8A877F">&#160;&#160;changed&#160;&#160;</tspan><tspan fill="#E8E6E1">charge&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;app/payments.py:1</tspan></text>
+<text x="28" y="296"><tspan fill="#8A877F">&#160;&#160;callers&#160;&#160;</tspan><tspan fill="#E8E6E1">checkout&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;app/orders.py:8&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</tspan><tspan fill="#8A877F">[d1]</tspan></text>
+<text x="28" y="320"><tspan fill="#8A877F">&#160;&#160;tests&#160;&#160;&#160;&#160;</tspan><tspan fill="#E8E6E1">test_checkout&#160;&#160;&#160;tests/test_orders.py:4&#160;&#160;</tspan><tspan fill="#8A877F">[d2]</tspan></text>
 <text x="28" y="368"><tspan fill="#8A877F">#&#160;3.&#160;renovate&#160;keeps&#160;everything&#160;current,&#160;with&#160;a&#160;3-day&#160;cooldown</tspan></text>
-<text x="28" y="392"><tspan fill="#FBBF24">&#160;&#160;●&#160;</tspan><tspan fill="#E8E6E1">chore(deps):&#160;update&#160;non-major&#160;dependencies&#160;&#160;&#160;</tspan><tspan fill="#4ADE80">automerge&#160;on&#160;green</tspan></text>
-<text x="28" y="416"><tspan fill="#FBBF24">&#160;&#160;●&#160;</tspan><tspan fill="#E8E6E1">chore(deps):&#160;update&#160;claude&#160;plugins&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</tspan><tspan fill="#FBBF24">review:&#160;skill-audit</tspan></text>
+<text x="28" y="392"><tspan fill="#8A877F">&#160;&#160;●&#160;</tspan><tspan fill="#E8E6E1">chore(deps):&#160;update&#160;non-major&#160;dependencies&#160;&#160;&#160;</tspan><tspan fill="#4ADE80">automerge&#160;on&#160;green</tspan></text>
+<text x="28" y="416"><tspan fill="#E8E6E1">&#160;&#160;●&#160;</tspan><tspan fill="#E8E6E1">chore(deps):&#160;update&#160;claude&#160;plugins&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</tspan><tspan fill="#E8E6E1">review:&#160;skill-audit</tspan></text>
 </g>
 </svg>
