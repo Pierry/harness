@@ -6,8 +6,10 @@
 
 <p align="center">
   <b>Safety rails for Claude Code.</b><br>
-  Stop the destructive command, keep secrets off disk, keep dependencies current without letting a poisoned release in.
+  Stop the destructive command, keep secrets off disk, keep dependencies current, and know the security risk of a pull request before you merge it.
 </p>
+
+<p align="center"><a href="https://pierry.github.io/harness/">Website</a> · <a href="#install">Install</a> · <a href="#pr-risk">PR risk</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 <p align="center">
   <a href="https://github.com/Pierry/harness/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pierry/harness/ci.yml?branch=main&label=ci" alt="ci"></a>
@@ -23,9 +25,9 @@
 
 ## The problem
 
-An agent runs commands with your permissions. One bad `rm`, one force push or one API key pasted into a file is enough to lose work or leak a credential. Meanwhile dependencies drift, and the newest release of a package is exactly where supply-chain attacks land, usually caught within days. The skills and plugins you install change under you too.
+An agent runs commands with your permissions. One bad `rm`, one force push or one API key pasted into a file is enough to lose work or leak a credential. Meanwhile dependencies drift, and the newest release of a package is exactly where supply-chain attacks land, usually caught within days. The skills and plugins you install change under you too. And when a pull request is ready, nobody can say in plain words how risky it is to merge.
 
-harness is one plugin that handles all three, with plain files and no server.
+harness is one plugin that handles all of it, with plain files and no server.
 
 ## Install
 
@@ -49,19 +51,6 @@ harness is one plugin that handles all three, with plain files and no server.
 | **Reviews** | `/harness:secure-review` reports only findings it can trace from attacker input to the sink. `/harness:skill-audit` vets a plugin before you install it. `/harness:deps` triages update PRs. |
 | **Code graph** | `/harness:graph` uses [Joern](https://joern.io) to list callers, the impact of a diff and the tests to run, in any language Joern parses. |
 
-## Code graph
-
-Optional. Needs `brew install joern` ([other platforms](https://docs.joern.io/installation)).
-
-```
-graph.py build                  # about 10 s for a small repo
-graph.py impact --diff main     # changed methods, their callers, the tests that cover them
-graph.py callers charge -d 3
-graph.py dead                   # candidates, not verdicts
-```
-
-It sees static calls only. Reflection, dependency injection, routes and calls from other services are invisible, so `impact` is a lower bound.
-
 ## PR risk
 
 ```
@@ -79,6 +68,19 @@ Fix: filter the query by the logged-in user so other invoices return 404; that b
 Rare and Low are fine to merge, Medium needs a follow-up, High and above wait for a fix. The
 control text comes from NIST's OSCAL catalog pinned to a commit, and CVE scores, weaknesses
 and CISA known-exploited status from the NVD API (`scripts/nist.py`).
+
+## Code graph
+
+Optional. Needs `brew install joern` ([other platforms](https://docs.joern.io/installation)).
+
+```
+graph.py build                  # about 10 s for a small repo
+graph.py impact --diff main     # changed methods, their callers, the tests that cover them
+graph.py callers charge -d 3
+graph.py dead                   # candidates, not verdicts
+```
+
+It sees static calls only. Reflection, dependency injection, routes and calls from other services are invisible, so `impact` is a lower bound.
 
 ## Quality
 
