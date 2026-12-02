@@ -94,3 +94,9 @@ def test_renovate_file_patterns_cover_pinned_files():
     rxs = [re.compile(p.strip("/")) for p in patterns]
     for path in (".claude/settings.json", ".claude-plugin/marketplace.json", "sub/.claude/settings.json"):
         assert any(r.search(path) for r in rxs), path
+
+
+def test_installer_pins_the_current_version():
+    version = load(".claude-plugin/plugin.json")["version"]
+    assert f'REF="${{HARNESS_REF:-v{version}}}"' in (ROOT / "install.sh").read_text()
+    assert f"/harness/v{version}/install.sh" in (ROOT / "README.md").read_text()

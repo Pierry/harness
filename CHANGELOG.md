@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.2.0 (2026-12-02)
+
+Added
+- Codex support: `install.sh` puts every skill in `~/.agents/skills/harness-*` (so `$harness-pr-risk`
+  works in Codex and any agent that reads that folder) and adds the guard as a `PreToolUse` hook
+  in `~/.codex/hooks.json`, keeping existing hooks. `--no-hook` and `--uninstall` included.
+- The guard reads Codex `apply_patch` edits and blocks patches that add a secret.
+
+Changed
+- Site: static terminal results, one red or green line per card, a PR risk card, PNG link preview.
+
 ## 6.1.0 (2026-12-02)
 
 Added

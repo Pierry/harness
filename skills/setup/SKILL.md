@@ -52,6 +52,8 @@ workflow audit (zizmor). Every action is pinned to a commit SHA.
 
 ## 4. Project settings
 
+Claude Code only. In Codex, skip this step: `install.sh` already added the guard hook.
+
 Merge `templates/settings.json` into `.claude/settings.json`:
 
 - `extraKnownMarketplaces` and `enabledPlugins`: the harness marketplace and Trail of

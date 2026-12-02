@@ -9,12 +9,12 @@
   Stop the destructive command, keep secrets off disk, keep dependencies current, and know the security risk of a pull request before you merge it.
 </p>
 
-<p align="center"><a href="https://pierry.github.io/harness/">Website</a> · <a href="#install">Install</a> · <a href="#pr-risk">PR risk</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="https://pierry.github.io/harness/">Website</a> · <a href="#install">Install</a> (Claude Code, Codex) · <a href="#pr-risk">PR risk</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 <p align="center">
   <a href="https://github.com/Pierry/harness/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pierry/harness/ci.yml?branch=main&label=ci" alt="ci"></a>
   <a href="https://github.com/Pierry/harness/actions/workflows/security.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pierry/harness/security.yml?branch=main&label=security" alt="security"></a>
-  <a href="https://github.com/Pierry/harness/releases"><img src="https://img.shields.io/badge/version-6.1.0-111113" alt="version"></a>
+  <a href="https://github.com/Pierry/harness/releases"><img src="https://img.shields.io/badge/version-6.2.0-111113" alt="version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111113" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-4ADE80" alt="Claude Code plugin">
 </p>
@@ -31,6 +31,8 @@ harness is one plugin that handles all of it, with plain files and no server.
 
 ## Install
 
+Claude Code:
+
 ```
 /plugin marketplace add Pierry/harness
 /plugin install harness@harness
@@ -38,6 +40,15 @@ harness is one plugin that handles all of it, with plain files and no server.
 ```
 
 `/harness:setup` adds `renovate.json`, a security workflow and pinned plugins to your repo, showing every diff. Then install the [Renovate app](https://github.com/apps/renovate) and require CI on your default branch.
+
+Codex (or any agent that reads `~/.agents/skills`): download the installer, read it, run it.
+
+```
+curl -fsSLO https://raw.githubusercontent.com/Pierry/harness/v6.2.0/install.sh
+sh install.sh
+```
+
+It installs the skills as `$harness-pr-risk`, `$harness-secure-review` and so on, and adds the guard to `~/.codex/hooks.json` without touching your other hooks. Open `/hooks` in Codex once to trust it. `sh install.sh --no-hook` skips the guard, `--uninstall` removes everything. Piping it straight into `sh` works too, but the guard itself blocks that pattern for a reason.
 
 ## What you get
 
