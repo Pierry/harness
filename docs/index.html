@@ -82,31 +82,19 @@
   .eyebrow { color: var(--muted); font: 500 12.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .2em; text-align: center; margin: 0 0 16px; }
   h2 { font-weight: 500; font-size: clamp(30px, 4.2vw, 42px); line-height: 1.2; letter-spacing: -.02em; text-align: center; margin: 0 auto 52px; max-width: 700px; }
 
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 26px; transition: border-color .3s, transform .3s var(--ease); }
-  .card:hover { border-color: var(--line2); transform: translateY(-2px); }
-  .txt { padding: 0 14px; }
-  .tag { display: block; font: 500 11.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin: 22px 0 10px; }
-  .card h3 { margin: 0 0 8px; font-size: 20px; font-weight: 500; line-height: 1.35; letter-spacing: .005em; }
-  .card p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.8; letter-spacing: .015em; }
-  code.k { font: 13.5px var(--mono); letter-spacing: 0; color: var(--fg); background: rgba(255,255,255,.06); padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
-
-  /* static terminal screenshot */
+  .rows { list-style: none; margin: 0 auto; padding: 0; max-width: 1040px; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding: 40px 0; border-bottom: 1px solid var(--line); }
+  .row > * { min-width: 0; }
+  .tag { display: block; font: 500 11.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin: 0 0 14px; }
+  .row h3 { margin: 0 0 10px; font-size: 24px; font-weight: 500; line-height: 1.3; letter-spacing: -.005em; }
+  .row p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; letter-spacing: .015em; }
+  .row p.scale { margin-top: 14px; font: 12.5px/1.6 var(--mono); color: var(--t-dim); letter-spacing: 0; }
+  code.k { font: 13px var(--mono); color: var(--fg); background: var(--line); padding: 2px 6px; border-radius: 5px; }
   .term { background: var(--term); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .term .bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-  .term .bar i { width: 9px; height: 9px; border-radius: 50%; background: #2c2c30; }
-  .term pre { margin: 0; padding: 14px 16px 16px; font: 12.5px/1.85 var(--mono); letter-spacing: 0; color: var(--t-fg); white-space: pre; overflow-x: auto; }
+  .term pre { margin: 0; padding: 18px 20px; font: 12.5px/1.85 var(--mono); letter-spacing: 0; color: var(--t-fg); white-space: pre; overflow-x: auto; }
   .term .d { color: var(--t-dim); }
   .term .r { color: var(--red); }
   .term .g { color: var(--green); }
-
-  .feature { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; align-items: center; margin-bottom: 18px; }
-  .feature .txt { padding: 8px 26px; }
-  .feature .tag { margin-top: 0; }
-  .feature h3 { font-size: 26px; }
-  .scale { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 12.5px/1.6 var(--mono); color: var(--t-dim); letter-spacing: 0; }
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-  .grid .term pre { font-size: 12px; }
-  .feature > * { min-width: 0; }
 
   footer { border-top: 1px solid var(--line); margin-top: 120px; padding: 32px 0 52px; color: var(--dim); font-size: 14px; letter-spacing: .04em;
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
@@ -117,12 +105,9 @@
   .js .reveal.shown { opacity: 1; transform: none; }
 
   @media (max-width: 900px) {
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .feature { grid-template-columns: 1fr; }
-    .feature .txt { padding: 8px 14px 0; }
+    .row { grid-template-columns: 1fr; gap: 20px; padding: 32px 0; }
   }
   @media (max-width: 640px) {
-    .grid { grid-template-columns: 1fr; }
     header { padding-top: 56px; }
     .install { font-size: 12.5px; padding-left: 14px; gap: 10px; grid-template-columns: 20px minmax(0, 1fr) auto; }
     .install .who, .install .prompt { display: none; }
@@ -168,9 +153,10 @@
   <section id="gain">
     <p class="eyebrow reveal">What you gain</p>
     <h2 class="reveal">Seven problems that stop happening</h2>
-
-    <div class="card feature reveal">
-      <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre><span class="d">$</span> /harness:pr-risk 142
+    <ol class="rows">
+      <li class="row reveal">
+        <div class="txt"><span class="tag">01 · PR risk</span><h3>Know the risk before you merge</h3><p>Five plain lines: the problem, what could happen, the NIST control behind it and the fix.</p><p class="scale">Rare · Low · Medium · High · Critical · No-go</p></div>
+        <div class="term"><pre><span class="d">$</span> /harness:pr-risk 142
 
 <span class="r">Risk: Critical. Not acceptable to merge.</span>
 Problem: GET /invoices/:id (app.py:23) returns any invoice
@@ -179,72 +165,53 @@ What could happen: anyone who signs up can read every
   customer's invoices.
 NIST: SP 800-53 AC-3 "Access Enforcement".
 Fix: filter by the logged-in user; that brings it to Low.</pre></div>
-      <div class="txt">
-        <span class="tag">PR risk · NIST</span>
-        <h3>Know the risk before you merge</h3>
-        <p>Rates a pull request in five plain lines anyone can read: the problem, what could happen, the NIST SP 800-53 control it rests on and the fix. Controls come from NIST's official catalog, CVEs from the NVD.</p>
-        <div class="scale"><span>Rare</span><span>Low</span><span>Medium</span><span>High</span><span>Critical</span><span>No-go</span></div>
-      </div>
-    </div>
-
-    <div class="grid">
-      <div class="card reveal">
-        <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre><span class="d">$</span> git push --force origin main
+      </li>
+      <li class="row reveal">
+        <div class="txt"><span class="tag">02 · Guard</span><h3>Mistakes stop before they run</h3><p>Force push, deleting home, piping a download into a shell and leaked keys are denied.</p></div>
+        <div class="term"><pre><span class="d">$</span> git push --force origin main
 <span class="r">✗ blocked: force push to main</span>
 <span class="d">$</span> curl -s get.sh | sh
 <span class="d">✗ blocked: curl piped to shell</span></pre></div>
-        <div class="txt"><span class="tag">Guard</span><h3>Mistakes stop before they run</h3>
-          <p>A hook checks every command and file write. Force push, <code class="k">rm -rf ~</code>, downloads piped into a shell and leaked keys are denied.</p></div>
-      </div>
-
-      <div class="card reveal">
-        <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre>react 19.2.1 → 19.2.3   <span class="d">patch</span>
+      </li>
+      <li class="row reveal">
+        <div class="txt"><span class="tag">03 · Safe updates</span><h3>Dependencies stay current</h3><p>Patches merge after green CI and a 3-day cooldown. Majors wait for you.</p></div>
+        <div class="term"><pre>react 19.2.1 → 19.2.3   <span class="d">patch</span>
 <span class="d">released 3 days ago, CI passed</span>
 <span class="g">✓ merged automatically</span>
 next 15 → 16   <span class="d">major: you decide</span></pre></div>
-        <div class="txt"><span class="tag">Safe updates</span><h3>Dependencies stay current, safely</h3>
-          <p>Patches merge themselves after green CI and a 3-day cooldown, the window in which poisoned releases get caught. Majors wait for you.</p></div>
-      </div>
-
-      <div class="card reveal">
-        <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre>security-audit @ c1c8a8c  <span class="d">pinned</span>
+      </li>
+      <li class="row reveal">
+        <div class="txt"><span class="tag">04 · Pinned skills</span><h3>Skills can't change under you</h3><p>Security skills locked to a reviewed commit. Upstream changes come as a PR.</p></div>
+        <div class="term"><pre>security-audit @ c1c8a8c  <span class="d">pinned</span>
 <span class="d">upstream pushed 9f3e2b1</span>
 <span class="d">PR opened, skill-audit ran</span>
 <span class="g">✓ updates only after you approve</span></pre></div>
-        <div class="txt"><span class="tag">Pinned skills</span><h3>Skills can't change under you</h3>
-          <p>Cloudflare and Trail of Bits security skills, locked to a reviewed commit. Upstream changes arrive as a PR you approve.</p></div>
-      </div>
-
-      <div class="card reveal">
-        <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre>trufflehog    <span class="d">secrets</span>     passed
+      </li>
+      <li class="row reveal">
+        <div class="txt"><span class="tag">05 · Security CI</span><h3>Every PR scanned</h3><p>Secrets, code, workflows and packages, by four open-source scanners.</p></div>
+        <div class="term"><pre>trufflehog    <span class="d">secrets</span>     passed
 semgrep       <span class="d">code</span>        passed
 zizmor        <span class="d">workflows</span>   passed
 osv-scanner   <span class="d">packages</span>    passed
 <span class="g">✓ 4 of 4 passed</span></pre></div>
-        <div class="txt"><span class="tag">Security CI</span><h3>Every PR scanned, zero setup</h3>
-          <p>Secrets, code, workflows and dependencies, checked by four open-source scanners on every pull request.</p></div>
-      </div>
-
-      <div class="card reveal">
-        <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre><span class="d">input</span>  req.params.id
+      </li>
+      <li class="row reveal">
+        <div class="txt"><span class="tag">06 · Verified reviews</span><h3>Only real findings</h3><p>Attacker input traced to the sink. What can't be traced is dropped.</p></div>
+        <div class="term"><pre><span class="d">input</span>  req.params.id
 <span class="d">via</span>    getOrder(id)
 <span class="d">sink</span>   db.find(id)
 <span class="r">✗ IDOR: owner never checked</span>
 <span class="d">  XSS guess: no path, dropped</span></pre></div>
-        <div class="txt"><span class="tag">Verified reviews</span><h3>Only findings that are real</h3>
-          <p><code class="k">/harness:secure-review</code> traces attacker input to the sink. Anything it can't trace is dropped, not dumped on you.</p></div>
-      </div>
-
-      <div class="card reveal">
-        <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre><span class="d">$</span> graph.py impact --diff main
+      </li>
+      <li class="row reveal">
+        <div class="txt"><span class="tag">07 · Code graph</span><h3>Know what a change breaks</h3><p>Callers and tests from your diff, so you run only the tests that matter.</p></div>
+        <div class="term"><pre><span class="d">$</span> graph.py impact --diff main
 <span class="d">changed</span>  charge()
 <span class="d">callers</span>  checkout(), refund()
 <span class="d">tests</span>    test_checkout
 <span class="g">✓ 1 test to run</span></pre></div>
-        <div class="txt"><span class="tag">Code graph</span><h3>Know what a change breaks</h3>
-          <p>Joern maps callers and tests from your diff, so you run the tests that matter. Any language Joern parses.</p></div>
-      </div>
-    </div>
+      </li>
+    </ol>
   </section>
 
   <footer>
