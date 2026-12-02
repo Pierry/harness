@@ -117,8 +117,9 @@ def decide(payload: dict) -> str | None:
         hit = find_secret(text)
         if hit:
             path = inp.get("file_path") or inp.get("notebook_path") or "the file"
+            article = "an" if hit[0] in "AEIOU" else "a"
             return (
-                f"the content for {path} contains a {hit}. Keep secrets in the environment "
+                f"{path} contains {article} {hit}. Keep secrets in the environment "
                 "or a secret manager, and write a placeholder here."
             )
     return None
