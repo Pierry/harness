@@ -1,1 +1,0 @@
-../product-manager/sensor-runner.py

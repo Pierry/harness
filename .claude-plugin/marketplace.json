@@ -1,18 +1,31 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
-  "name": "harness-kit",
+  "name": "harness",
   "owner": {
-    "name": "Space Metrics AI",
-    "email": "pieerry@gmail.com"
+    "name": "Pierry Borges",
+    "url": "https://github.com/Pierry"
   },
-  "description": "Harness Kit, Claude Code harness for product + engineering delivery. From idea to merged PR through one consistent pipeline.",
+  "metadata": {
+    "description": "The harness plugin, plus third-party security skills pinned to a reviewed commit."
+  },
   "plugins": [
     {
-      "name": "harness-kit",
+      "name": "harness",
       "source": "./",
-      "description": "Installs the harness-kit pipeline (product-manager + staff-software-engineer agents, slash commands, skills, hooks, status bar) into your project via the bundled installer.",
-      "category": "workflow",
-      "tags": ["prd", "prp", "engineering", "product-management", "pipeline", "agents-md", "subagent"]
+      "description": "Guard hook, Joern code graph, security and dependency skills, Renovate preset.",
+      "category": "security"
+    },
+    {
+      "name": "security-audit",
+      "description": "Cloudflare's multi-phase security audit skill with independently verified findings. Pinned; Renovate proposes updates for review.",
+      "category": "security",
+      "strict": false,
+      "source": {
+        "source": "github",
+        "repo": "cloudflare/security-audit-skill",
+        "sha": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
+      },
+      "skills": ["./skills/security-audit"]
     }
   ]
 }

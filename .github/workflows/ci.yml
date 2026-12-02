@@ -1,72 +1,50 @@
 name: ci
 
-# The harness gates every artifact it produces but had nothing gating itself.
-# That is how three sensors shipped with a dead required-sections check: the
-# runner accepted `(all must be present, in order)`, the sensors wrote `(all
-# present, in order)`, nothing ran, and every artifact passed. These jobs are
-# the harness's own sensors.
-
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  tests:
-    name: harness tests
+  test:
+    name: lint and test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: "3.12"
-      - name: Install build-time deps the tests import
-        run: pip install -r requirements-docs.txt
-      - name: Run the harness test suite
-        run: python3 -m unittest discover -s tests -v
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          enable-cache: false
+      - run: uvx ruff@0.17.6 check scripts tests
+      - run: uvx ruff@0.17.6 format --check scripts tests
+      - run: uv run --no-project --with pytest==9.2.0 python -m pytest -q
 
-  sensor-contract:
-    name: sensor contract
+  plugin:
+    name: plugin and preset
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: "3.12"
-      - name: Every sensor declares its execution type and wires up real checks
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: validate plugin and marketplace
         run: |
-          python3 .claude/scripts/check-sensors.py
-      - name: Every rubric's weights sum to 100 and match the keys it asks for
-        run: |
-          python3 -m unittest tests.test_eval_score.RealRubrics -v
-
-  lint:
-    name: lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/ruff-action@v3
-        with:
-          args: check .
-
-  cockpit:
-    name: cockpit build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - run: npm ci --prefix tui || npm install --prefix tui
-      - run: npm run build --prefix tui
-
-  secrets:
-    name: secret scan
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate . --strict
+          npx --yes @anthropic-ai/claude-code@2.1.334 plugin validate .claude-plugin/marketplace.json --strict
+      - name: validate renovate preset
+        run: npx --yes --package renovate@45 -- renovate-config-validator --strict --no-global renovate/default.json
+      - name: scan our own skills and hooks
+        run: python3 scripts/skill_scan.py skills && python3 scripts/skill_scan.py hooks

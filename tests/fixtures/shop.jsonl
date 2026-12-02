@@ -1,0 +1,8 @@
+{"m":"app/orders.py:<module>","n":"<module>","f":"app/orders.py","l":1,"e":14,"c":[]}
+{"m":"app/orders.py:<module>.total","n":"total","f":"app/orders.py","l":4,"e":7,"c":[["__builtin.sum","sum"],["<unknownFullName>","__iter__"],["<unknownFullName>","append"],["<unknownFullName>","__next__"]]}
+{"m":"app/orders.py:<module>.checkout","n":"checkout","f":"app/orders.py","l":8,"e":12,"c":[["app/orders.py:<module>.total","total"],["app/payments.py:<module>.charge","charge"]]}
+{"m":"app/orders.py:<module>.legacy_export","n":"legacy_export","f":"app/orders.py","l":13,"e":14,"c":[["__builtin.str.join","join"],["<unknownFullName>","__iter__"],["<unknownFullName>","append"],["<unknownFullName>","__next__"],["__builtin.str<meta>","str"]]}
+{"m":"app/payments.py:<module>","n":"<module>","f":"app/payments.py","l":1,"e":4,"c":[]}
+{"m":"app/payments.py:<module>.charge","n":"charge","f":"app/payments.py","l":1,"e":4,"c":[["<unknownFullName>","ValueError"]]}
+{"m":"tests/test_orders.py:<module>","n":"<module>","f":"tests/test_orders.py","l":1,"e":5,"c":[]}
+{"m":"tests/test_orders.py:<module>.test_checkout","n":"test_checkout","f":"tests/test_orders.py","l":4,"e":5,"c":[["app/orders.py:<module>.checkout","checkout"]]}

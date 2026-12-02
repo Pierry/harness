@@ -1,0 +1,3 @@
+# Deliberately vulnerable fixtures used by tests and evals.
+evals/
+tests/fixtures/

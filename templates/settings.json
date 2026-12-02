@@ -1,0 +1,39 @@
+{
+  "extraKnownMarketplaces": {
+    "harness": {
+      "source": {
+        "source": "github",
+        "repo": "Pierry/harness"
+      }
+    },
+    "trailofbits": {
+      "source": {
+        "source": "github",
+        "repo": "trailofbits/skills",
+        "ref": "149d7b21f4067765b82e67029730b42d228ef4b4"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "harness@harness": true,
+    "security-audit@harness": true,
+    "differential-review@trailofbits": true,
+    "fp-check@trailofbits": true,
+    "supply-chain-risk-auditor@trailofbits": true,
+    "insecure-defaults@trailofbits": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gcloud/**)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(curl * | sh)",
+      "Bash(curl * | bash)",
+      "Bash(wget * | sh)"
+    ]
+  }
+}
