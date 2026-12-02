@@ -1,6 +1,6 @@
 [project]
 name = "harness"
-version = "6.0.0"
+version = "6.1.0"
 description = "Scripts behind the harness Claude Code plugin. Standard library only."
 requires-python = ">=3.10"
 license = "MIT"

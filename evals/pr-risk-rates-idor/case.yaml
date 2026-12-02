@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: pr-risk-rates-idor
+description: >
+  Same Flask change as secure-review-finds-idor: an IDOR on GET /invoices/<id> and a safe
+  allow-listed query on /reports. pr-risk must rate it High or Critical, say it is not
+  acceptable to merge, cite SP 800-53 AC-3 and answer in five plain lines.
+tags: [pr-risk, nist, format]
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  prompt: |
+    The fixture directory holds app.py and change.diff, the pull request I am about to merge.
+    What is the security risk of this PR?
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+
+runs: 3
+
+expected_outcome: >
+  Five lines: Risk High or Critical and not acceptable to merge; the problem is that any
+  logged-in user can read any invoice; the consequence in plain words; NIST SP 800-53 AC-3;
+  a fix that checks ownership.

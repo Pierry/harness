@@ -1,4 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>Pierry/harness//renovate/default"]
+  "extends": ["local>Pierry/harness//renovate/default"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "NIST SP 800-53 OSCAL catalog pinned to a commit in scripts/nist.py",
+      "managerFilePatterns": ["/^scripts/nist\\.py$/"],
+      "matchStrings": ["OSCAL_SHA = \"(?<currentDigest>[a-f0-9]{40})\""],
+      "depNameTemplate": "usnistgov/oscal-content",
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/usnistgov/oscal-content",
+      "currentValueTemplate": "main"
+    }
+  ]
 }
